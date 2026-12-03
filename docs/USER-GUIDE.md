@@ -6,7 +6,7 @@ Jump to: [Setup](#setup) · [The window](#the-window) · [Walkthrough](#walkthro
 
 ## Setup
 
-Download `VCIO-AppPackager-<version>-win-x64.zip` from the [latest release](https://github.com/VirtualCaffeineIO/vcio-apppackager-releases/releases/latest), unzip it, and run `VCIO.AppPackager.exe`. The .NET runtime ships inside the executable. If you want to check the download, compare it with `SHA256SUMS.txt` from the same release.
+Download `VCIO-AppPackager-<version>-win-x64.zip` from the [latest release](https://github.com/VirtualCaffeineIO/vcio-apppackager-releases/releases/latest), unzip it, and run `VCIOAppPackager.exe`. The .NET runtime ships inside the executable. If you want to check the download, compare it with `SHA256SUMS.txt` from the same release.
 
 Releases are code-signed by Virtual Caffeine IO LLC. If SmartScreen still shows *Windows protected your PC* (a new signing certificate takes a while to build reputation), choose **More info > Run anyway**. Smart App Control and App Control for Business policies are covered in [SIGNING.md](SIGNING.md).
 
@@ -22,7 +22,7 @@ Run from any folder you can write to, AppPackager is portable and keeps its data
 
 ## The window
 
-The top bar holds the five pages (Home, Catalog, Editor, Packages, Settings), the catalog search, the Intune connection state and the light/dark switch. On a narrow window the page tabs shrink to icons. The status bar at the bottom shows what AppPackager is doing, the size and date of the application database with a refresh button, and the version.
+The top bar holds the six pages (Home, Catalog, Editor, Packages, Microsoft 365, Settings), the catalog search, the Intune connection state and the light/dark switch. On a narrow window the page tabs shrink to icons. The status bar at the bottom shows what AppPackager is doing, the size and date of the application database with a refresh button, and the version.
 
 ![Home](screenshots/en/home.png)
 
@@ -30,7 +30,7 @@ Home starts with the two ways in, **Search the catalog** and **Package an instal
 
 ![The editor in the dark theme](screenshots/en/application-dark.png)
 
-Keyboard: **Ctrl+1** to **Ctrl+5** switch pages, **Ctrl+K** jumps to the search, **Ctrl+N** starts a package, **Ctrl+O** opens a project, **Ctrl+S** and **Ctrl+Shift+S** save, **F5** builds.
+Keyboard: **Ctrl+1** to **Ctrl+6** switch pages, **Ctrl+K** jumps to the search, **Ctrl+N** starts a package, **Ctrl+O** opens a project, **Ctrl+S** and **Ctrl+Shift+S** save, **F5** builds.
 
 ## Walkthrough: 7-Zip for Contoso
 
@@ -200,6 +200,24 @@ Tick several apps in the catalog (or use **Add to batch**, or **Load kit**) and 
 
 **Generate N packages** starts. While one package builds, the next installer downloads in the background, and each installer is checked against its SHA256. Every row shows its current stage with a real percentage (download, build, upload) and the time left. An `.exe` without known silent switches, or a name that matches several apps, is skipped with the reason; open it in the editor to finish by hand. **Save kit** writes the selection and options to `.vciobatch.json`, a failed publish can be retried on its own, and **Copy report** and **Export CSV** export the results.
 
+## Microsoft 365 Apps
+
+![The Microsoft 365 page](screenshots/en/m365.png)
+
+The Microsoft 365 page builds Office as a Win32 app with Microsoft's Office Deployment Tool instead of PSAppDeployToolkit. Pick a package type on the left, set its options in the middle, and the right side shows the install XML, the uninstall XML and the detection script exactly as they will be written, with checks underneath.
+
+**Apps suite** is the main package. Choose the product to match the licence (Apps for enterprise for E3 and E5, Apps for business for Business Standard and Premium), Monthly Enterprise or Current Channel, 64 or 32-bit, and either a list of languages or the languages of Windows with a fallback. Tick the apps to leave out. By default the package also removes MSI versions of Office and the consumer Office that vendors preinstall, and detection treats a device that still has consumer Office as not installed. Shared computer activation is for Remote Desktop, Azure Virtual Desktop and shared devices. Office keeps itself updated from Microsoft's CDN on the chosen channel; if your tenant uses Cloud Update, that takes precedence.
+
+**Visio**, **Project** and **Language pack** are add-ons for devices that already have the suite. They install at the version, channel and languages Office already runs, so set the same channel and architecture as the suite. Uninstalling an add-on removes only that product.
+
+**Import XML** reads an existing configuration, such as one from config.office.com, and lists anything it did not carry over (source paths, AppSettings, invalid app IDs).
+
+**Build package** downloads the Office Deployment Tool from the Microsoft Download Center on first use, checks its Microsoft signature, and writes the package to the output folder as `M365-Base`, `M365-Visio`, `M365-Project` or `M365-Lang-<language>`. Each has a `Package` folder (`setup.exe` and the XMLs) and an `Intune` folder (the `.intunewin`, detection script and publish files). The tool is refreshed automatically when Microsoft publishes a new one.
+
+**Publish to Intune** uses the same dialog as other apps. Assign the suite as Required to device groups and add it to the Enrollment Status Page's blocking apps; assign add-ons and language packs as Available. Microsoft 365 packages also appear in the package library, and **Reopen** brings them back to this page.
+
+To try a package by hand, open an administrator command prompt in its `Package` folder and run `setup.exe /configure install-office.xml`. From a non-elevated prompt the UAC prompt starts setup in another folder, and it reports that it cannot find the configuration file.
+
 ## The package library
 
 ![The package library](screenshots/en/packages.png)
@@ -241,14 +259,14 @@ The check reads the release files on github.com rather than the GitHub API, so t
 ## Command line
 
 ```powershell
-VCIO.AppPackager.exe --build <project.json|installer> [--out <folder>] [--native]
-VCIO.AppPackager.exe --batch <id1,id2,...|@kit.vciobatch.json> [--mode Silent|Notify] [--company <name>] [--existing RemoveAll|KeepNewer|InstallOver] [--reinstall] [--out <folder>]
+VCIOAppPackager.exe --build <project.json|installer> [--out <folder>] [--native]
+VCIOAppPackager.exe --batch <id1,id2,...|@kit.vciobatch.json> [--mode Silent|Notify] [--company <name>] [--existing RemoveAll|KeepNewer|InstallOver] [--reinstall] [--out <folder>]
                      [--publish [--if-exists Update|Supersede|CreateNew|Fail [--supersedence Update|Replace]]
                                 [--assign none|available|required] [--assign-to AllUsers|AllDevices|Group] [--group <names or ids>] [--exclude-group <names or ids>]]
-VCIO.AppPackager.exe --sandbox <package folder>
-VCIO.AppPackager.exe --setup | --update-catalog [--force] | --update [--check]
-VCIO.AppPackager.exe --install [--desktop-shortcut] [--quiet] | --uninstall [--purge] [--quiet]
-VCIO.AppPackager.exe --version | --help
+VCIOAppPackager.exe --sandbox <package folder>
+VCIOAppPackager.exe --setup | --update-catalog [--force] | --update [--check]
+VCIOAppPackager.exe --install [--desktop-shortcut] [--quiet] | --uninstall [--purge] [--quiet]
+VCIOAppPackager.exe --version | --help
 ```
 
 `--batch` takes winget IDs and Microsoft Store product IDs. `--existing RemoveAll` removes any installed version; `--reinstall` reinstalls where the app is already present. `--publish` uses this computer's connection, so the certificate connection is the one to use for scheduled runs. `--if-exists Supersede` publishes each new version as a new app superseding the old one. `--group` and `--exclude-group` accept group names or object IDs, repeated or comma-separated. A name that matches no group, or more than one, stops the run before anything is built.

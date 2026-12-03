@@ -4,12 +4,16 @@
 
 Package Windows applications for Microsoft Intune without hand-writing install scripts. Pick an app from the winget or Microsoft Store catalog, or drop in your own MSI or EXE, and AppPackager builds a PSAppDeployToolkit 4 package, a detection script and the `.intunewin`, tests it locally or in Windows Sandbox, and publishes it to Intune, assigned to the groups you pick by name, with exclusions.
 
+It also builds Microsoft 365 Apps (the suite, Visio, Project and language packs) as Win32 apps with the Office Deployment Tool.
+
 This repository holds the releases, the daily application database and the user documentation. The application downloads its updates and its database from here.
 
 ## Download
 
 1. Download `VCIO-AppPackager-<version>-win-x64.zip` from the [latest release](https://github.com/VirtualCaffeineIO/vcio-apppackager-releases/releases/latest) and check it against `SHA256SUMS.txt`.
-2. Extract it and run `VCIO.AppPackager.exe`. Windows 10 or 11 x64. It runs portable by default, with its data in `AppPackager-Data` next to the executable.
+2. Extract it and run `VCIOAppPackager.exe`. Windows 10 or 11 x64. It runs portable by default, with its data in `AppPackager-Data` next to the executable.
+
+Coming from 1.1.0 or earlier: the executable was renamed in 1.2.0, so download 1.2.0 once and install it by hand; updates work in the app again after that.
 
 Releases are code-signed by Virtual Caffeine IO LLC. A newly issued signing certificate takes time to build SmartScreen reputation, so Windows may still warn on the first runs ([details](docs/SIGNING.md)).
 

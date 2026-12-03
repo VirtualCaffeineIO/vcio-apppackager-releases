@@ -244,6 +244,18 @@ For apps made outside AppPackager, **Packaging** says whether the app is a **bas
 
 Apps published with AppPackager that have a newer version get **Update to x.y**. With the package on this computer, the editor opens it at the new version with its customisations kept; build it and publish, and the publish step offers to update this app or to supersede it. Without the package here, a batch builds the new version from the database and publishes it as the batch settings say. **Status in Intune** and **Open in Intune** work for every row.
 
+#### Taking over and superseding apps made elsewhere
+
+An app made outside AppPackager that matches the database can be brought under AppPackager in one of two ways.
+
+**Take over** is offered only for a basic install. AppPackager downloads that application from the database and opens it in the editor. Build it, then **Publish**: the publish dialog is already pointed at that Intune app and shows a comparison of what it has now and what it will have (name, version, install and uninstall commands, detection, return codes). Tick the confirmation to enable **Publish now**. The app keeps its id, assignments, icon and history; its content, commands, detection and return codes become those of the package, and its previous notes are kept under the notes of the package. From then on it shows as **AppPackager** and updates like any app published with it.
+
+**Supersede** is offered for every matched app, and is the only choice for a customised one. The publish step creates a new app from the package that supersedes the old one, set to **Uninstall first** so Intune removes the old app before installing the new one where you assign it. Assign it to a pilot group first. The old app is not changed.
+
+#### Assignments
+
+**Assignments...**, in the details of any app in **In Intune** and in **Status in Intune**, lists the current assignments of the app and lets you remove them or add new ones with the same choices as publishing: required, available or uninstall; groups, all users or all devices; excluded groups. Nothing changes until **Save assignments**. Intune keeps exactly the list you save, and every assignment you keep is written back as it was, with its filter, deadline and notification settings. Before saving, AppPackager reads the assignments again: if someone changed them in Intune after you opened the window, nothing is saved and the window shows them as they are now. Apps with assignments from a policy set are changed in the policy set instead.
+
 ## Settings reference
 
 Settings lists its sections down the left side.

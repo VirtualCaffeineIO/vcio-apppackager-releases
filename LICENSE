@@ -1,0 +1,74 @@
+VCIO AppPackager
+Copyright (c) 2026 Virtual Caffeine IO LLC. All rights reserved.
+
+This licence covers VCIO AppPackager: its source code, executables,
+documentation, artwork and the application database published for it
+(the "Software"), except the portions named in section 4.
+
+1. Grant. Virtual Caffeine IO LLC grants you a free, non-exclusive,
+non-transferable, revocable licence to download the Software from the
+locations Virtual Caffeine IO LLC publishes and to run it, in your own
+organisation or for clients whose Microsoft Intune tenants you manage.
+
+2. Restrictions. Except where this licence or applicable law expressly
+allows it, you may not:
+  (a) copy, redistribute, sell, rent, sublicense or otherwise make the
+      Software available to anyone else, including as a hosted service;
+  (b) modify, decompile, disassemble or reverse engineer the Software,
+      or make derivative works of it;
+  (c) remove or change any copyright, licence or attribution notice;
+  (d) use the VirtualCaffeine or VCIO names, logos or artwork except to
+      identify the unmodified Software.
+
+3. Your output. Packages, scripts, detection rules and other files the
+Software generates for you are yours, and this licence does not restrict
+them. Third-party components placed in them, such as PSAppDeployToolkit
+(LGPL-3.0), stay under their own licences.
+
+4. Third-party code. Portions of the Software remain under the MIT
+License reproduced below. Nothing in this licence limits the rights the
+MIT License gives you in those portions. Other third-party components
+are listed, with their terms, in THIRD-PARTY-NOTICES.md.
+
+5. Termination. This licence ends automatically if you breach it. You
+must then stop using the Software and delete your copies. Sections 3, 6,
+7 and 8 survive termination.
+
+6. No warranty. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF
+ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE
+WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+NONINFRINGEMENT.
+
+7. Limitation of liability. IN NO EVENT SHALL VIRTUAL CAFFEINE IO LLC BE
+LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN CONTRACT,
+TORT OR OTHERWISE, ARISING FROM OR IN CONNECTION WITH THE SOFTWARE OR
+ITS USE, INCLUDING CHANGES IT MAKES TO A MICROSOFT INTUNE TENANT.
+
+8. Governing law. This licence is governed by the laws of the State of
+Washington, USA. Disputes go to the state or federal courts serving
+Island County, Washington.
+
+---------------------------------------------------------------------
+Portions under the MIT License:
+
+MIT License
+
+Copyright (c) 2026 Sérgio Sant'Ana Junior - Jornada 365 (https://jornada365.cloud)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

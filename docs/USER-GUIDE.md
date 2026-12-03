@@ -1,297 +1,300 @@
-# VCIO AppPackager — User manual
+# VCIO AppPackager user guide
 
-From an installer (`.msi` or `.exe`) or an application of the catalog to a Win32 app in Microsoft Intune: this manual walks through every screen of **VCIO AppPackager 3.0.7** with real captures. The examples use a fictitious company, *Contoso*, and the 7-Zip MSI.
+This guide follows one package from start to finish: the 7-Zip MSI, packaged for a made-up company called Contoso, tested, and published to Intune. The reference sections after the walkthrough cover batch packaging, the package library, settings, the command line and troubleshooting.
 
-| You want to… | Go to |
-| --- | --- |
-| Install the application and prepare it | [1. Install and first start](#1-install-and-first-start) |
-| Find an application and its silent switches | [3. Find an application in the catalog](#3-find-an-application-in-the-catalog) |
-| Build a package step by step | [4. Create a package](#4-create-a-package-step-by-step) |
-| Check a package before it reaches devices | [5. Test before publishing](#5-test-before-publishing) |
-| Send it to Intune | [6. Connect to Intune](#6-connect-to-intune) · [7. Publish](#7-publish-to-intune) |
-| Roll a new version out gradually and follow the installation | [Supersedence](#a-new-version-group-by-group-supersedence) · [Status in Intune](#follow-the-installation) |
-| Package (and publish) many applications at once | [8. Batch deploy](#8-batch-deploy) |
-| Reopen, update or find a package | [9. My packages](#9-my-packages) |
-| Adjust defaults, branding and the connection | [10. Settings](#10-settings) |
-| Automate | [12. Command line](#12-command-line) |
-| Solve a problem | [13. Troubleshooting](#13-logs-and-troubleshooting) |
+Jump to: [Setup](#setup) · [The window](#the-window) · [Walkthrough](#walkthrough-7-zip-for-contoso) · [Testing](#testing-a-package) · [Intune](#getting-it-into-intune) · [Batches](#many-apps-at-once) · [Library](#the-package-library) · [Settings](#settings-reference) · [Updates](#keeping-apppackager-current) · [Command line](#command-line) · [Problems](#when-something-goes-wrong)
 
----
+## Setup
 
-## 1. Install and first start
+Download `VCIO-AppPackager-<version>-win-x64.zip` from the [latest release](https://github.com/VirtualCaffeineIO/vcio-apppackager-releases/releases/latest), unzip it, and run `VCIO.AppPackager.exe`. The .NET runtime ships inside the executable. If you want to check the download, compare it with `SHA256SUMS.txt` from the same release.
 
-1. Download `VCIO-AppPackager-<version>-win-x64.zip` from the [latest release](https://github.com/VirtualCaffeineIO/vcio-apppackager-releases/releases/latest), extract it and run **`VCIO.AppPackager.exe`**. The .NET runtime is included; nothing else is needed. Optionally check the file against `SHA256SUMS.txt` of the release.
-2. The executable is not code-signed yet: Windows SmartScreen may say *Windows protected your PC* — **More info > Run anyway**. Smart App Control or an App Control policy may block it entirely; see [SIGNING.md](SIGNING.md).
-3. On the first start the application downloads and verifies what it needs: the **application database** (built every day from winget), the official **PSAppDeployToolkit** template (its Authenticode signature is checked) and Microsoft's **IntuneWinAppUtil** (also signature-checked; optional — the application has a compatible packager of its own).
+Releases are code-signed by Virtual Caffeine IO LLC. If SmartScreen still shows *Windows protected your PC* (a new signing certificate takes a while to build reputation), choose **More info > Run anyway**. Smart App Control and App Control for Business policies are covered in [SIGNING.md](SIGNING.md).
 
-![First start: every dependency downloaded and verified](screenshots/en/setup.png)
+The first start downloads three things and verifies each one:
 
-**Portable or installed.** Unzipped in a folder you can write to, the application is *portable*: its data stays in `AppPackager-Data` next to the executable. **Settings > General > Install for my user** copies it to `%LOCALAPPDATA%\Programs\VCIO AppPackager` (Start menu, *Installed apps*, no administrator rights), with its data in `%LOCALAPPDATA%\VirtualCaffeine\AppPackager`.
+- the application database, rebuilt every day from winget-pkgs;
+- the PSAppDeployToolkit 4 template, accepted only with a valid Authenticode signature;
+- Microsoft's IntuneWinAppUtil, also signature-checked. It's optional: AppPackager has its own packager that produces the same `.intunewin`.
 
-**Language and theme** switch live at the bottom of the sidebar (**EN / PT**, sun/moon).
+![First start, every dependency downloaded and verified](screenshots/en/setup.png)
+
+Run from any folder you can write to, AppPackager is portable and keeps its data in `AppPackager-Data` beside the executable. To install it properly, use **Settings > General > Install for my user**: the executable goes to `%LOCALAPPDATA%\Programs\VCIO AppPackager`, adds it to the Start menu and *Installed apps*, and moves the data to `%LOCALAPPDATA%\VirtualCaffeine\AppPackager`. No administrator rights are needed either way.
+
+## The window
+
+The top bar holds the five pages (Home, Catalog, Editor, Packages, Settings), the catalog search, the Intune connection state and the light/dark switch. On a narrow window the page tabs shrink to icons. The status bar at the bottom shows what AppPackager is doing, the size and date of the application database with a refresh button, and the version.
+
+![Home](screenshots/en/home.png)
+
+Home starts with the two ways in, **Search the catalog** and **Package an installer**. You can also drop an `.msi` or `.exe` anywhere on the window. Below them is a strip with four numbers (apps in the database, packages built, the PSAppDeployToolkit version, the Intune connection), each of which opens its page. Notices show up above the strip when something needs you: a new AppPackager version, a newer toolkit, or packages whose app has a newer version in the database. Recent packages reopen with one click.
 
 ![The editor in the dark theme](screenshots/en/application-dark.png)
 
-## 2. Home
+Keyboard: **Ctrl+1** to **Ctrl+5** switch pages, **Ctrl+K** jumps to the search, **Ctrl+N** starts a package, **Ctrl+O** opens a project, **Ctrl+S** and **Ctrl+Shift+S** save, **F5** builds.
 
-![Home: database, packages, toolkit and Intune connection at a glance](screenshots/en/home.png)
+## Walkthrough: 7-Zip for Contoso
 
-- **Search the catalog** or **Package an installer** (you can also drag an `.msi`/`.exe` onto the window).
-- Four indicators: applications in the database, packages created, PSAppDeployToolkit version and the Intune connection.
-- Notices appear here when something needs attention: a new version of the application, a newer toolkit, packages whose application has a newer version in the database.
-- **Recent packages** reopens your last work.
+### Find the app
 
-Shortcuts: **Ctrl+1..5** switch pages · **Ctrl+K** search the catalog · **Ctrl+N** new package · **Ctrl+O** open a project · **Ctrl+S** save · **Ctrl+Shift+S** save as · **F5** generate.
+![The catalog with 7-Zip selected](screenshots/en/catalog.png)
 
-## 3. Find an application in the catalog
+Type a name, publisher or winget ID in the catalog. The filters narrow it to curated apps, MSI or EXE. **Supported only** (on by default) hides MSIX, ZIP and portable apps, which can't be packaged this way, and apps whose download link is dead. The database checks every vendor link daily and falls back to the last version with a working link, and the line above the results says how many entries the filter hid.
 
-![Catalog: results, installers and the curated knowledge of 7-Zip](screenshots/en/catalog.png)
+Selecting 7-Zip shows every installer winget knows about, with architecture, type, scope, language and the silent switches AppPackager will use, plus the license, dependencies and the curated notes. About 175 enterprise apps carry curated data: the processes to close, the name they register in *Installed apps*, silent install and uninstall switches. Click the winget ID to copy it.
 
-1. Type a name, publisher or winget ID, and filter with **All**, **Curated**, **MSI** or **EXE**. **Supported only** hides formats that cannot be packaged (MSIX, ZIP, portable) and the applications whose vendor link is dead (the database checks the links every day and, when the newest version in winget has a broken link, uses the earlier one that works); the line above the results says how many it hid.
-2. Pick a result: the details list every **installer** (architecture, type, scope, language and the **silent switches** that will be used), the license, the curation (175 enterprise applications with processes to close, name in *Installed apps*, silent install/uninstall switches and notes) and the dependencies. Click the winget ID badge to copy it.
-3. **Download and package** downloads the installer from the vendor's official address, checks its SHA256 against the winget manifest and opens it in the editor already filled in. **Add to batch** queues it for [batch deploy](#8-batch-deploy), and **Load kit** reopens a saved `.vciobatch.json` selection.
+**Download and package** fetches the installer from the vendor's own URL, compares its SHA256 with the winget manifest, and opens the editor with everything it could fill in. **Add to batch** queues the app for [batch packaging](#many-apps-at-once) instead, and **Load kit** opens a saved `.vciobatch.json` selection.
 
-**Apps of the Microsoft Store.** The search also asks the Microsoft Store live, by name or by product ID (for example `9PM860492SZD`). These apps are not packaged: they are published to Intune as **Microsoft Store app (new)** — Intune installs them from the Store and keeps them updated — alone or in a batch.
+The same search also queries the Microsoft Store live, by name or product ID such as `9PM860492SZD`. Store apps aren't packaged. They're created in Intune as **Microsoft Store app (new)**, which Intune installs from the Store and keeps updated, either one at a time or in a batch.
 
-## 4. Create a package step by step
+### The editor
 
-The editor has eight steps. The header shows the application, the project file and whether it was saved; **Back / Next** and the step bar move between steps. Everything is checked again on the last step before anything is generated.
+The editor runs in eight steps. The header shows the app, the project file and whether it's saved. **Back**, **Next** and the step bar move around, and the last step checks everything again before building.
 
-### Step 1 — Installer
+**Installer.** Drop the file, browse to it, or pick it from the catalog. AppPackager reads the MSI properties or identifies the setup technology (Inno Setup, NSIS, WiX Burn, InstallShield and others), checks the digital signature, and looks the file up in the database by SHA256, product code or name. A match fills in switches, processes, detection and uninstall data. Turn on **Include every file of the installer folder** when the setup needs its `.cab`, `.mst` or config files.
 
-![Step 1: the installer analysed and recognised in the database](screenshots/en/installer.png)
+![Installer step](screenshots/en/installer.png)
 
-Drop an `.msi`/`.exe`, use **Browse for a file...** or **Pick from the catalog**. The analysis reads the MSI properties or the technology of the setup (Inno Setup, NSIS, WiX Burn, InstallShield…), checks the digital signature and looks for the file in the database by its SHA256 (identical file), product code or name. A recognised installer fills in the switches, processes, detection and uninstall data automatically.
+**Application.** Name, version, publisher, architecture, installation context (*System* or *User*), minimum Windows version, install switches, and the Company Portal icon, taken from the installer or the installed program (never a generic setup icon). Further down are the fields Intune displays: description, developer, owner, information and privacy URLs, notes. The Intune name carries no version number because the version has its own field.
 
-Turn on **Include every file of the installer folder** for setups that need their `.cab`, `.mst` or configuration files.
+![Application step](screenshots/en/application.png)
 
-### Step 2 — Application
+![Intune details at the end of the application step](screenshots/en/metadata.png)
 
-![Step 2: name, version, architecture and installation context](screenshots/en/application.png)
+**Experience.** Pick between two installation types:
 
-Name, version, publisher, architecture, **installation context** (*System* for every user, or *User*), minimum Windows version, installation switches and the icon shown in the Company Portal (taken from the installer or the installed program; a generic setup icon is never used).
-
-Further down, the information Intune shows: description, developer, owner, information and privacy URLs, notes. The name in Intune carries no version — the version goes to its own field.
-
-![Step 2, end: the information of the app in Intune](screenshots/en/metadata.png)
-
-### Step 3 — Experience
-
-![Step 3: silent installation or with notification and closing applications, with a live preview](screenshots/en/experience.png)
-
-| Type of installation | What the user sees |
+| Type | On the device |
 | --- | --- |
-| **With notification** | The windows of the package (the notice that an application will be closed, progress and completion) whenever a user is signed in, and the notifications of Intune. Silent during Autopilot or with nobody signed in. |
-| **Silent** | Nothing: no window and no notice from Intune, which does not restart the device or ask for a restart either. Open applications of the list are closed. |
+| With notification | When someone is signed in, the package shows its windows (an app is about to close, progress, done) and Intune shows its toasts. During Autopilot or with nobody signed in it runs silently. |
+| Silent | No windows and no Intune toasts. Intune doesn't restart the device or ask for a restart. Listed apps that are open get closed. |
 
-The installation cannot be deferred (the option to defer left in 3.0), and the notifications of Intune follow the type of installation. Also here: the **applications to close** (with a countdown), blocking the application while it installs, the disk space check, the welcome, progress and completion messages and the restart prompt.The preview on the right draws the real PSAppDeployToolkit 4 dialog, with your logo and colors, in the language of the user.
+Installs can't be deferred, and Intune's toasts follow the installation type. This step also sets the apps to close (with a countdown), blocking the app while it installs, the free disk space check, the welcome, progress and completion texts, and the restart prompt. The preview beside the settings draws the real PSAppDeployToolkit 4 dialog with your logo, colors and the user's language, for each moment: **App open**, **App closed**, **Last notice**, and **When it finishes**.
 
-The preview switches between the moments of the installation — **App open**, **App closed** and **Last notice** — and shows the message **When it finishes**:
+![Experience step](screenshots/en/experience.png)
 
-![Step 3, end: custom messages, restart and the dialogs the user will see](screenshots/en/experience-end.png)
+![Experience step, messages and restart](screenshots/en/experience-end.png)
 
-### Step 4 — Actions
+**Actions.** Eighteen ready-made actions, each pinned to a phase: before install, after install, before uninstall or after uninstall. They cover:
 
-![Step 4: ready-made actions before and after installing or uninstalling](screenshots/en/actions.png)
+- other software: put a dependency in first, or take another app out;
+- files: copy them (into every user profile if needed), unpack a `.zip`, delete files and folders, add or delete shortcuts;
+- registry: write or delete values, `HKCU` included for every existing profile plus the Default profile (through `Invoke-ADTAllUsersRegistryAction`), or import a `.reg` file;
+- system: stop processes, stop or start a service and change how it starts, turn off a scheduled task, set environment variables;
+- anything else: run a program or a PowerShell snippet, show a message, pause.
 
-Ready-made actions (18 in 3.0.7), each in its phase (*before/after install*, *before/after uninstall*): install a dependency, uninstall another application, remove or create shortcuts, copy files (also to every user profile), extract a `.zip` archive, delete files and folders, set or remove registry values (also in `HKCU` across every user profile and the Default profile via `Invoke-ADTAllUsersRegistryAction`), import a `.reg` file, stop processes, stop or start services (and set their startup type), disable a scheduled task, set environment variables, run a program or PowerShell, show a message, wait. Double-click an action to edit it, or filter the action picker by keyword. Extra files go with the package (`SupportFiles`).
+Double-click an action to edit it, and type in the picker to filter. Files an action needs are packed into `SupportFiles`.
 
-### Step 5 — Uninstall
+![Actions step](screenshots/en/actions.png)
 
-![Step 5: previous versions, kept versions and the uninstall name](screenshots/en/uninstall.png)
+**Existing copies.** Decide what happens to versions already on the device:
 
-- **Versions already installed on the device** — one choice:
-  - **Remove any installed version (older, the same or newer) and install this one**: a clean reinstall, silent or with notification. Shared components (Visual C++ and .NET runtimes, WebView2, Edge) are never removed; an application the database advises not to remove (self-updating browsers, Adobe Acrobat 64-bit, whose name is also the name of Acrobat Pro) is removed too, with a note.
-  - **Remove older versions and the same one; keep a newer version** (default): never downgrades an application that updated itself.
-  - **Do not remove: install over what is there.**
-- **If the removal fails, install over the existing copy anyway** (off by default): off, if a copy is still installed the installation stops with an error, the log names the copy that stayed and Intune reports the failure, so the new version never ends up next to the old one. On, the new version is installed over it. Everything found is removed, the same version included: an MSI by its product code; an .exe by the switches typed here, by the silent command the program registered or, without one, by the switches of Inno Setup and NSIS, recognised on the device.
-- **Reinstall also where the app is already installed** (off by default): every package of an app writes the same mark, so where an earlier package already installed the app in the required version Intune considers it installed and never runs the new package — the choice above is not even applied. On, Intune runs the package once on every device of the assignment, which removes the installed versions as chosen above and installs again. The round starts when you turn the option on: generating the package again does not reinstall again; for a new round, turn it off and on. Needs the package mark (step 6).
-- **Program name in "Installed apps"** (wildcards allowed) is used to find, remove and detect the application; **Show matches on this PC** lists what it would match. MSI packages uninstall by product code; an `.exe` needs its silent uninstall switches.
+- remove every installed version (older, same or newer) and install this one, a clean reinstall. Shared runtimes (Visual C++, .NET, WebView2, Edge) are never removed. Apps the database flags as risky to remove, such as self-updating browsers or Adobe Acrobat 64-bit (whose name matches Acrobat Pro), are removed anyway with a note in the log;
+- remove older versions and the same version but keep a newer one (the default, so a self-updated app is never downgraded);
+- leave everything and install over it.
 
-### Step 6 — Detection
+**If the removal fails, install over the existing copy anyway** is off by default. Off, a copy that survives removal stops the install with an error, the log names it, and Intune reports a failure, so you never end up with two versions side by side. On, the new version goes in over it. Removal covers every copy found, the same version included: MSIs by product code, `.exe` installs by the switches you typed, the quiet uninstall command the program registered, or (as a last resort) the Inno Setup and NSIS switches detected on the device.
 
-![Step 6: detection by name and version, product code or file, and the package mark](screenshots/en/detection.png)
+**Reinstall also where the app is already installed** is also off by default. Every package of an app writes the same mark, so a device where an earlier package installed the required version looks installed to Intune, and Intune never runs the new package there. Turned on, Intune runs the package once on every assigned device, which applies the removal choice above and installs again. The round starts when you turn the option on; rebuilding doesn't start another round. For a new round, turn it off and on again. It needs the package mark from the detection step.
 
-Intune runs the detection rule before and after installing. Detect by **name and minimum version** in *Installed apps* (recommended), by **MSI product code** or by a **file** (with an optional minimum version).
+The program name as it appears in *Installed apps* (wildcards allowed) is what removal and detection look for. **Show matches on this PC** lists what it would match here. MSI packages uninstall by product code; an `.exe` needs its silent uninstall switches.
 
-**Require the mark of this package**: the package writes `HKLM\SOFTWARE\VirtualCaffeine\AppPackager\Apps\<app>` when it finishes, and the detection requires it. A copy installed by hand or by another tool therefore counts as *not installed*, so Intune runs your package there, which handles the installed versions as set in step 5. A copy installed by an earlier package of this app already has the mark and counts as installed — to reinstall on those devices too, turn on **Reinstall also where the app is already installed** (step 5). **Test on this computer** runs the rule here; **View the script** shows exactly what Intune will run.
+![Existing copies step](screenshots/en/uninstall.png)
 
-### Step 7 — Branding
+**Detection.** Intune runs the rule before and after installing. Detect by name and minimum version in *Installed apps* (the recommended option), by MSI product code, or by a file with an optional minimum version.
 
-![Step 7: company, logo, accent color and dialog style](screenshots/en/branding.png)
+With **Require the mark of this package**, the package writes `HKLM\SOFTWARE\VirtualCaffeine\AppPackager\Apps\<app>` when it finishes and the rule requires that key. A copy someone installed by hand, or with another tool, then counts as missing and gets your package, which deals with it as set on the previous step. A copy from an earlier package of this app already has the mark. To reinstall there too, use the reinstall option on the previous step. **Test on this computer** runs the rule locally; **View the script** shows exactly what Intune will run.
 
-Company name, logo, accent color, dialog style (*Fluent* or *Classic*), language of the dialogs (automatic follows the user) and whether the logs go to the Intune Management Extension folder (collected by *Collect diagnostics*). **Save as the company default** makes them the starting point of every new package.
+![Detection step](screenshots/en/detection.png)
 
-### Step 8 — Generate
+**Branding.** Company name, logo, accent color, dialog style (*Fluent* or *Classic*), dialog language (automatic follows the user), and whether logs go to the Intune Management Extension folder so *Collect diagnostics* picks them up. **Save as the company default** makes these the starting point for new packages.
 
-![Step 8: review before generating](screenshots/en/review.png)
+![Branding step](screenshots/en/branding.png)
 
-The review lists every choice and any warning (for example an `.exe` without silent switches). **Generate package** (or **F5**) builds the folder:
+**Build.** The review lists every choice and warns about anything risky, such as an `.exe` with no silent switches. **Generate package** or **F5** builds it, with a real percentage and time remaining, including for the `.intunewin` step, which is the slowest.
 
-![Generating: the real percentage and the time left](screenshots/en/progress.png)
+![Review before building](screenshots/en/review.png)
 
-While it works, the editor shows the real percentage and the time left — also while the `.intunewin` is created, the longest step, measured by the actual work of Microsoft's tool or of the built-in packager.
+![Build progress](screenshots/en/progress.png)
+
+The result for 7-Zip:
 
 ```
 <Packages>\7-Zip_26.06\
-  Package\        PSAppDeployToolkit + Invoke-AppDeployToolkit.ps1 + Files\ (installer)
-  Intune\         7-Zip_26.06.intunewin, Detection_*.ps1, instructions (HTML/TXT), intune-app.json, Publish-ToIntune.ps1
-  Sandbox\        Windows Sandbox test
-  project.json    every option, to reopen or rebuild
+  Package\        PSAppDeployToolkit, Invoke-AppDeployToolkit.ps1, Files\ (the installer)
+  Intune\         7-Zip_26.06.intunewin, Detection_*.ps1, instructions (HTML and TXT), intune-app.json, Publish-ToIntune.ps1
+  Sandbox\        the Windows Sandbox test
+  project.json    every option, for reopening or rebuilding
   build.log
 ```
 
-![The package ready for Intune, with its commands and next steps](screenshots/en/generated.png)
+![The finished package](screenshots/en/generated.png)
 
-The result card gives the install and uninstall commands, the SHA256 of the `.intunewin`, **Publish now** (when connected), **Open folder**, **Intune instructions** (every field to fill in by hand, if you prefer) and the tests below. If you change anything afterwards, the editor marks the package as outdated and disables publishing and testing until you generate it again.
+The result card shows the install and uninstall commands, the `.intunewin` SHA256, **Publish now** when you're connected, **Open folder**, **Intune instructions** (every field, for entering by hand) and the tests. Change anything afterwards and the editor marks the package outdated and disables publishing and testing until you build again.
 
-## 5. Test before publishing
+## Testing a package
 
-| Test | What it does |
-| --- | --- |
-| **Test on this computer** (step 6) | Runs the detection rule here. |
-| **Test in Sandbox** | Opens Windows Sandbox (a disposable Windows), installs the package as SYSTEM, runs the detection and shows the result here, with the logs. Nothing changes on your computer. Needs Windows Pro/Enterprise/Education; the application offers to enable the feature. |
-| **Test install / Test uninstall** | Runs the package on *this* computer as administrator, with the real dialogs. |
+Three checks run before anything reaches a device:
 
-Always validate with a pilot group in Intune before a broad assignment.
+- **Test on this computer**, on the detection step, runs the detection rule locally.
+- **Test in Sandbox** starts Windows Sandbox, installs the package as SYSTEM, runs detection, and brings the result and the logs back. Your own machine isn't touched. Sandbox needs Windows Pro, Enterprise or Education, and AppPackager offers to turn the feature on.
+- **Test install** and **Test uninstall** run the package on this computer as administrator, with the real dialogs.
 
-## 6. Connect to Intune
+After that, assign to a pilot group before anything broad.
 
-**Settings > Microsoft Intune > Connect to Intune** opens the connection window:
+## Getting it into Intune
 
-![The ways to connect](screenshots/en/connection.png)
+### Connecting
 
-- **Automatic with my account**: you sign in as an administrator in your browser (PKCE, no password in the application); the application creates the single-tenant registration *VCIO AppPackager* with the only permission it needs, `DeviceManagementApps.ReadWrite.All`, grants the admin consent and connects you. Publications then run as you, with your Intune role.
-- **Automatic with an app certificate**: the same registration also gets the application permission and a certificate kept on this computer (its key in the TPM when there is one, never exportable; valid 6, 12 or 24 months). Publishing then needs no user session — no PIM activation, no role of a person — and works for scheduled batches.
-- **Use an existing registration**: paste the connection code another administrator shared, or type the tenant ID and the application ID; each technician signs in with their own account.
-- **Create it with Azure Cloud Shell**: when the tenant blocks the automatic setup, the same registration is created with the Azure CLI of your own portal session.
+**Settings > Microsoft Intune > Connect to Intune** opens the connection window.
 
-![Every step of the setup, as it happens](screenshots/en/connect-progress.png)
+![Ways to connect](screenshots/en/connection.png)
+
+- **Automatic with my account.** Sign in as an administrator in the browser (PKCE, so AppPackager never sees a password). It creates the single-tenant registration *VCIO AppPackager* with two delegated permissions, `DeviceManagementApps.ReadWrite.All` and `Group.ReadBasic.All` (read-only, for the group search), grants admin consent, and connects you. Publishing then runs as you, under your Intune role.
+- **Automatic with an app certificate.** Same registration, plus the same two permissions as application permissions and a certificate stored on this computer, its key in the TPM when there is one and never exportable, valid 6, 12 or 24 months. Publishing then needs no user: no PIM activation, no personal role, which suits scheduled batches.
+- **Use an existing registration.** Paste the connection code another admin shared, or type the tenant ID and application ID. Each technician signs in with their own account.
+- **Create it with Azure Cloud Shell.** For tenants that block the automatic setup, the same registration is created with the Azure CLI of your portal session.
+
+![Setup in progress](screenshots/en/connect-progress.png)
 
 ![Connected](screenshots/en/connect-done.png)
 
-When something fails, the window says why and what to do (role not active in PIM, consent cancelled, no Intune license, registration deleted…):
+If something fails, the window explains the likely cause and the fix: role not active in PIM, consent cancelled, no Intune license, registration deleted.
 
-![A failure explained, with the likely causes and actions](screenshots/en/connect-failed.png)
+![A failed connection explained](screenshots/en/connect-failed.png)
 
-## 7. Publish to Intune
+### Publishing
 
-![Publishing dialog: connection, app of the same name and assignment](screenshots/en/publish.png)
+![The publish dialog](screenshots/en/publish.png)
 
-- **If an app with this name already exists**: *Ask* lists the apps of the tenant named like this one. Choose to **update** one of them (it keeps its assignments and gets the new content at once), to publish a **new app that supersedes** the earlier version (new in 2.8), or to create another app. Only an app with exactly this name is preselected.
-- **An app of the same product under another name** is in the list too: since 3.0.6 the package mark goes into the notes of the app in Intune. Creating another app asks for confirmation, because two apps of the same product assigned to the same devices compete for Windows Installer and one satisfies the detection of the other.
-- **Assignment**: none (assign it later in Intune — recommended), *available* or *required*, for a group, all users or all devices. A broad *required* assignment asks for confirmation.
-- **Advanced options**: **Run in a PowerShell window**, or **Copy command** to run `Publish-ToIntune.ps1` yourself (it works without the application too).
-- **Validate package** checks everything without connecting.
+- **App with the same name.** *Ask* lists the tenant's apps with this name. Update one (it keeps its assignments and gets the new content immediately), create a new app that supersedes the earlier version, or create a separate app. Only an exact name match is preselected.
+- **Same product, different name.** The package mark is written into the Intune app's notes, so an app of the same product under another name appears in the list too. Creating a second one asks for confirmation, because two apps of one product assigned to the same devices fight over Windows Installer and one satisfies the other's detection.
+- **Assignment.** None (assign later in Intune, which is the recommended default), *available* or *required*, for one or more groups, all users or all devices. Find groups by typing part of the name, pick a group used before, or paste an object ID. **Excluded groups** work with any target and take the same intent. A broad *required* assignment asks for confirmation. A connection set up before 1.1.0 needs a one-time admin consent for `Group.ReadBasic.All` before search works; until then the dialog offers the consent link, and object IDs still work.
+- **Advanced.** **Run in a PowerShell window**, or **Copy command** to run `Publish-ToIntune.ps1` yourself. The script works without AppPackager.
+- **Validate package** runs every check offline.
 
-The upload shows its percentage and the time left. Intune receives the app, its icon, the install/uninstall commands, the detection script, the requirements (architecture, minimum Windows), return codes, notifications and restart behavior. An incomplete app is removed if anything fails or you cancel. The result card then links to **Open in Intune** and **Status in Intune**. See [INTUNE-PUBLISH.md](INTUNE-PUBLISH.md) for the details and the command line.
+While the content uploads you see a percentage and an estimate. What lands in Intune: the app record and its icon, both command lines, the detection script, the architecture and minimum Windows requirements, the return codes, and the toast and restart settings. If anything fails or you cancel, the half-created app is deleted. When it's done, the result card links to **Open in Intune** and **Status in Intune**. [INTUNE-PUBLISH.md](INTUNE-PUBLISH.md) has the details and the script's parameters.
 
-### A new version, group by group (supersedence)
+### Rolling out a new version gradually
 
-![The apps of the same name: update one, supersede the newest earlier version, or create another](screenshots/en/publish-supersede.png)
+![Apps with the same name: update, supersede or create](screenshots/en/publish-supersede.png)
 
-**New app that supersedes** creates the new version as a separate app linked to the earlier one. It acts only where you assign it: assign it to a pilot group first, then to the groups of the earlier app. On those devices the earlier version is replaced; elsewhere nothing changes, and the earlier app stays for a rollback.
+Choosing **New app that supersedes** gives the new version an Intune app of its own, linked back to the previous one. It does nothing until assigned: assign it to a pilot group, then to the earlier app's groups. Those devices move to the new version; everyone else stays put, and the old app remains for a rollback.
 
-- **Update** (default): Intune installs this version over the earlier one, and the package removes earlier versions itself (step 5).
-- **Uninstall first**: Intune runs the uninstall command of the earlier app before, even where it is not assigned.
+- **Update** (the default): Intune installs the new version over the old one, and the package itself removes earlier versions as set on the existing copies step.
+- **Uninstall first**: Intune runs the earlier app's uninstall command beforehand, even on devices where the earlier app isn't assigned.
 
-Once no device runs the earlier version, unassign and delete it: Intune keeps at most 10 apps in one supersedence chain.
+Once no device runs the old version, unassign and delete it. Intune allows at most 10 apps in one supersedence chain.
 
-### Follow the installation
+### Watching the rollout
 
-![Status in Intune: devices installed, failed and pending, assignments, supersedence and every device](screenshots/en/status.png)
+![Status in Intune](screenshots/en/status.png)
 
-**Status in Intune** (on the result card, or **Status** in [My packages](#9-my-packages)) reads from Intune, without changing anything:
+**Status in Intune** (on the result card, or **Status** in the package library) reads from Intune and changes nothing. It shows how many devices are installed, failed, pending, not installed or not applicable; the assignments and supersedence; and every device, problems first, with the error code and its usual meaning. For example `0x87D1041C` means the app wasn't detected after installing, so check the detection rule. Click an outcome to filter, or type in the search box. **Copy report** gives a table for a ticket and **Export CSV** saves an RFC 4180 file. A device appears after its next Intune check-in.
 
-- how many devices have the app installed, failed, pending, not installed or not applicable;
-- the assignments and the supersedence;
-- every device, the ones with a problem first, with the error code and what it usually means — `0x87D1041C`, for example, is an app not detected after installing: check the detection rule.
+## Many apps at once
 
-**Refresh** reads it again; click any outcome card (*Installed*, *Failed*, *Pending*, etc.) or type in the search box to filter devices; **Copy report** gives a table for a ticket and **Export CSV** saves an RFC 4180 CSV file for Excel. A device appears after its next check-in with Intune.
+![The batch window](screenshots/en/batch.png)
 
-## 8. Batch deploy
+Tick several apps in the catalog (or use **Add to batch**, or **Load kit**) and choose **Batch package**. One window sets what they share: company, owner, installation type, and what each package does with existing versions, including the clean reinstall and the reinstall-everywhere option described above.
 
-![Batch window: shared settings and every application with its state](screenshots/en/batch.png)
+**Publish each package to Intune as soon as it's built** adds the same-name choice (update, supersede, create another, or skip) and the assignment, with the same group search, recent groups, pasted object IDs and excluded groups as the publish dialog. The tenant and assignment are confirmed before anything runs.
 
-1. In the catalog, tick several applications (or **Add to batch** on the details, or **Load kit** to open a `.vciobatch.json` file) and click **Batch package**.
-2. Set what they share: company, owner, the type of installation (silent or with notification) and what every package does with the **versions already installed** — *Remove any installed version and install this one* reinstalls every application from scratch; with **Reinstall also where the app is already installed**, also where an earlier package already installed it.
-3. Optionally **Publish each package to Intune as soon as it is generated**, with what to do with an app of the same name (update it, **create a new app that supersedes it**, create another, or do not publish) and the assignment (reusing saved Entra ID group presets). The tenant and the assignment are confirmed before anything starts.
-4. **Generate N packages**. While one package builds, the next installer already downloads in the background; each installer is checked against its SHA256 and packaged as in the editor; each application shows the step it is in, with its real percentage (download, build and upload to Intune) and the time left. An `.exe` without known silent switches, or a name that also matches other applications, is **skipped with the reason** — open it in the editor to finish it by hand. **Save kit** saves the selection and options to `.vciobatch.json`; a failed publication can be retried alone; **Copy report** and **Export CSV** export the results.
+**Generate N packages** starts. While one package builds, the next installer downloads in the background, and each installer is checked against its SHA256. Every row shows its current stage with a real percentage (download, build, upload) and the time left. An `.exe` without known silent switches, or a name that matches several apps, is skipped with the reason; open it in the editor to finish by hand. **Save kit** writes the selection and options to `.vciobatch.json`, a failed publish can be retried on its own, and **Copy report** and **Export CSV** export the results.
 
-## 9. My packages
+## The package library
 
-![The package library: search, sort and actions](screenshots/en/packages.png)
+![The package library](screenshots/en/packages.png)
 
-Every package of the output folder, newest first (or *Name A–Z*, *Updates first*, and the switch **Only with a new version**). **Publish** sends any built package directly to Intune without reopening the editor, **Status** (packages published from this computer) shows [how the installation goes](#follow-the-installation), **Reopen** loads the project in the editor (a new version of the application keeps all your customizations: only the installer and the version change), and the icon buttons open the Intune instructions, open the folder in Explorer or delete the package.
+The Packages page lists everything in the output folder as a table, newest first, or by name, or with updates first, plus **Only with a new version**. Each row can be published straight to Intune without reopening the editor, checked with **Status** (for packages published from this computer), or reopened. A reopened package keeps every customization when you move to a new app version; only the installer and version change. The icon buttons open the Intune instructions, the folder in Explorer, or delete the package.
 
-## 10. Settings
+## Settings reference
 
-| Tab | What it holds |
+Settings lists its sections down the left side.
+
+| Section | Contents |
 | --- | --- |
-| **General** | Interface language, **check for new versions** (and **Check now**), installation for the user, desktop shortcut, the packages folder and the data folder (with **Logs**). |
-| **Appearance** | Light, dark or the theme of Windows. |
-| **Company** | Company name, logo, accent color and dialog style of new packages. |
-| **Defaults** | Type of installation (silent or with notification), countdown, blocking, disk check, what to do with the versions already installed (remove any version, keep a newer one or install over) and if the removal fails, messages, preferred architecture and installer language. |
-| **Microsoft Intune** | The connection: account or certificate, tenant, subscription check, renew the certificate, disconnect. |
-| **Components** | The application database (**Update address**, how often it is checked, **Download again**, **Import file (offline)...**), PSAppDeployToolkit and IntuneWinAppUtil. |
-| **About** | Version, signature of the executable, author and licenses. |
+| General | Interface language, new-version checks and **Check now**, install for my user, desktop shortcut, packages folder, data folder and **Logs** |
+| Appearance | Light, dark, or follow Windows |
+| Company | Company name, logo, accent color and dialog style for new packages |
+| Defaults | Installation type, countdown, blocking, disk check, existing-version handling and what to do when removal fails, messages, preferred architecture and installer language |
+| Microsoft Intune | Account or certificate connection, tenant, subscription check, certificate renewal, disconnect |
+| Components | The application database and its update address, how often it's checked, re-download and offline import; PSAppDeployToolkit; IntuneWinAppUtil |
+| About | Version, executable signature, author and licenses |
 
-![Settings > General](screenshots/en/settings.png)
+![Settings, General](screenshots/en/settings.png)
 
-![Settings > Microsoft Intune](screenshots/en/intune.png)
+![Settings, Microsoft Intune](screenshots/en/intune.png)
 
-<table><tr><td width="50%"><b>Company</b><br><a href="screenshots/en/company.png"><img src="screenshots/en/company.png" alt="Settings > Company" width="100%"></a></td><td width="50%"><b>Defaults</b><br><a href="screenshots/en/defaults.png"><img src="screenshots/en/defaults.png" alt="Settings > Defaults" width="100%"></a></td></tr><tr><td width="50%"><b>Components</b><br><a href="screenshots/en/components.png"><img src="screenshots/en/components.png" alt="Settings > Components" width="100%"></a></td><td width="50%"><b>About</b><br><a href="screenshots/en/about.png"><img src="screenshots/en/about.png" alt="Settings > About" width="100%"></a></td></tr></table>
+Company, Defaults, Components and About:
 
-> Keep the packages folder outside OneDrive when you can: every package (the installer and its `.intunewin`) would be uploaded to the cloud. The application points this out under the field.
+![Company section](screenshots/en/company.png) ![Defaults section](screenshots/en/defaults.png)
 
-## 11. Keep the application up to date
+![Components section](screenshots/en/components.png) ![About section](screenshots/en/about.png)
 
-The application checks for a new version at start (at most once a day, and every few hours while it stays open) and shows a notice on Home. **Settings > General > Check now** checks immediately and, when there is a new version, downloads it, verifies it against the `SHA256SUMS.txt` of the release and restarts in the new version — packages, settings, database and tools are kept.
+Keep the packages folder out of OneDrive if you can. Every installer and `.intunewin` would otherwise sync to the cloud, and AppPackager warns about it under the field.
 
-The check reads the files of the latest release on github.com, so it works on company networks where the GitHub API limit (60 requests an hour, shared by everyone behind the same address) is reached. Copies up to 2.6.0 only asked that API: if one keeps saying *you have the latest version*, download the latest release once and use **Settings > General > Update the installed copy**.
+## Keeping AppPackager current
 
-A release published less than a minute or two ago may not show yet: if a version has just come out and the application says *you have the latest version*, check again in a moment.
+AppPackager checks for a new version at start (at most once a day) and every few hours while it's open, and posts a notice on Home. **Settings > General > Check now** checks immediately. When there's a new version it downloads it, verifies it against the release's `SHA256SUMS.txt`, and restarts into it. Packages, settings, the database and tools are kept.
 
-## 12. Command line
+The check reads the release files on github.com rather than the GitHub API, so the 60-requests-an-hour API limit shared by everyone behind one office IP doesn't block it. A release published in the last minute or two may not be visible yet; check again shortly.
+
+## Command line
 
 ```powershell
 VCIO.AppPackager.exe --build <project.json|installer> [--out <folder>] [--native]
 VCIO.AppPackager.exe --batch <id1,id2,...|@kit.vciobatch.json> [--mode Silent|Notify] [--company <name>] [--existing RemoveAll|KeepNewer|InstallOver] [--reinstall] [--out <folder>]
                      [--publish [--if-exists Update|Supersede|CreateNew|Fail [--supersedence Update|Replace]]
-                                [--assign none|available|required] [--assign-to AllUsers|AllDevices|Group] [--group <id>]]
+                                [--assign none|available|required] [--assign-to AllUsers|AllDevices|Group] [--group <names or ids>] [--exclude-group <names or ids>]]
 VCIO.AppPackager.exe --sandbox <package folder>
 VCIO.AppPackager.exe --setup | --update-catalog [--force] | --update [--check]
 VCIO.AppPackager.exe --install [--desktop-shortcut] [--quiet] | --uninstall [--purge] [--quiet]
 VCIO.AppPackager.exe --version | --help
 ```
 
-`--batch` accepts winget IDs and Microsoft Store product IDs. `--existing` chooses what each package does with the versions already installed (`RemoveAll` removes any version) and `--reinstall` reinstalls also where the app is already installed. `--publish` uses the connection of this computer (the certificate is the natural choice for scheduled runs); `--if-exists Supersede` publishes each new version as a new app that supersedes the earlier one.
+`--batch` takes winget IDs and Microsoft Store product IDs. `--existing RemoveAll` removes any installed version; `--reinstall` reinstalls where the app is already present. `--publish` uses this computer's connection, so the certificate connection is the one to use for scheduled runs. `--if-exists Supersede` publishes each new version as a new app superseding the old one. `--group` and `--exclude-group` accept group names or object IDs, repeated or comma-separated. A name that matches no group, or more than one, stops the run before anything is built.
 
-## 13. Logs and troubleshooting
+## When something goes wrong
 
-| Where | What |
+Where to look first:
+
+| Location | What's there |
 | --- | --- |
-| Settings > General > **Logs** (`…\AppPackager\logs\app-YYYYMMDD.log`) | Everything the application did: downloads, builds, publications, update checks, the environment at start. 14 days are kept. |
-| `<package>\build.log` | The build of that package. |
-| On the device: `C:\ProgramData\Microsoft\IntuneManagementExtension\Logs` (or `C:\Windows\Logs\Software`) | The PSAppDeployToolkit log of the installation (`<App>_PSAppDeployToolkit_Install.log`), the MSI logs, and `AppWorkload.log` of Intune. |
+| Settings > General > **Logs** (`...\AppPackager\logs\app-YYYYMMDD.log`) | Everything AppPackager did: downloads, builds, publishing, update checks, the environment at start. Kept 14 days. |
+| `<package>\build.log` | That package's build. |
+| The device: Intune Management Extension logs folder under `C:\ProgramData\Microsoft`, or `C:\Windows\Logs\Software` when the package doesn't log to Intune | `<App>_PSAppDeployToolkit_Install.log`, the MSI logs, and Intune's own `AppWorkload.log` |
 
-| Symptom | What to do |
+Common problems, by where they show up:
+
+**On devices**
+
+| Problem | Fix |
 | --- | --- |
-| Windows blocks the executable | SmartScreen: *More info > Run anyway*. Smart App Control / App Control: see [SIGNING.md](SIGNING.md). |
-| Failure **0x8007EA61** (60001) | An error in the script of the package: its log on the device says why. Packages made since 3.0.6 report a failed removal with **69001** and an uninstallation that left the app with **69002**; *Status in Intune* explains each code. |
-| Failure **0x80070002** | The setup ended with the code 2 (Intune shows "file not found"). When the log of the package exists on the device, the code came from the setup; when it does not, Intune could not start the package (antivirus, incomplete content). Since 3.0.6 a setup that fails while Windows Installer is busy ends with **1618** and Intune tries again in 5 minutes. |
-| Two apps of the same product in Intune | They install at the same time, compete for Windows Installer and one satisfies the detection of the other (and with *Reinstall also where the app is already installed* they reinstall one after the other). Update or supersede one of them, or assign only one. |
-| "Could not download the installer" (HTTP 404) or *Link unavailable* | The vendor took the file off the link registered in winget. The application offers the vendor's site: download the installer and drop it on **New package** (the analysis checks its signature and the database fills in the switches). The next update of the database uses a version whose link works, when there is one. |
-| The SHA256 of the file does not match | The vendor published another file at the same link: for safety it is not used. Download it from the vendor's site and drop it on **New package**. |
-| "Could not check for new versions" | Network or proxy; the message says why (and when a GitHub API limit frees up). |
-| IntuneWinAppUtil failed | The built-in packager makes the same `.intunewin` automatically; very long paths go straight to it. A shorter packages folder lets Microsoft's tool be used. |
-| Intune says *not detected* after installing | Check the program name of step 5/6 with **Show matches on this PC** and **Test on this computer**; the detection output explains a missing package mark. |
-| Intune refuses (401/403) | The window explains it: role not active (PIM), no Intune license or subscription, consent missing. The certificate connection avoids user roles. |
-| Intune says *installed*, but the app was not reinstalled | An earlier package of the same app left its mark, and Intune does not run the package where the app already is in the required version. Turn on **Reinstall also where the app is already installed** (step 5), generate and publish again. |
-| *You have the latest version* right after a new release | Wait a minute or two and click **Check now** again. |
-| Tests or publishing fail with "Constrained Language" | An App Control policy restricts PowerShell; signed releases of the application keep full PowerShell. |
+| Error 0x8007EA61 (60001) | The package script failed; its log on the device says why. A failed removal reports 69001 and an uninstall that left the app behind reports 69002. *Status in Intune* explains each code. |
+| Error 0x80070002 | The setup exited with code 2, which Intune shows as "file not found". If the package log exists on the device, the code came from the setup. If not, Intune never started the package (antivirus, incomplete content). A setup that hits a busy Windows Installer exits with 1618, and Intune retries in 5 minutes. |
+| Intune reports *not detected* after installing | Check the program name with **Show matches on this PC** and **Test on this computer**. The detection output explains a missing package mark. |
+| Intune says *installed* but nothing was reinstalled | An earlier package of the same app left its mark, and Intune skips devices that already have the required version. Turn on **Reinstall also where the app is already installed**, rebuild and publish. |
+| Two apps of the same product in Intune | They install at the same moment, fight over Windows Installer, and one satisfies the other's detection. Update or supersede one of them, or assign only one. |
 
-Questions and problems: [open an issue](https://github.com/VirtualCaffeineIO/vcio-apppackager-releases/issues) with the application log (remove sensitive data first).
+**Publishing**
+
+| Problem | Fix |
+| --- | --- |
+| Intune refuses (401 or 403) | The connection window explains it: role not active in PIM, no Intune license or subscription, missing consent. The certificate connection avoids user roles entirely. |
+| Group search says it needs a permission | The connection predates 1.1.0. Use the consent link in the dialog, or run the connection setup again in Settings. Object IDs work meanwhile. |
+| "Constrained Language" during tests or publishing | App Control is limiting PowerShell on this machine. Signed releases of AppPackager run their scripts in full language mode. |
+
+**Downloads and AppPackager itself**
+
+| Problem | Fix |
+| --- | --- |
+| Windows won't start AppPackager | For SmartScreen choose *More info*, then *Run anyway*. For Smart App Control or an App Control policy, read [SIGNING.md](SIGNING.md). |
+| Installer download fails (HTTP 404) or *Link unavailable* | The vendor moved the file away from the URL in winget. AppPackager offers the vendor's site; download the installer there and drop it on **New package**. The next database update picks a version with a working link if one exists. |
+| SHA256 mismatch | The file at that URL changed after winget recorded it, and AppPackager won't use it. Get it from the vendor yourself and drop it on **New package**. |
+| IntuneWinAppUtil failed | The built-in packager takes over automatically and makes the same `.intunewin`. Very long paths go straight to it; a shorter packages folder lets Microsoft's tool run. |
+| Update check fails | Usually the network or a proxy. The message names the cause, and for a GitHub rate limit, when it resets. |
+| *You have the latest version* right after a release | Wait a minute or two and press **Check now** again. |
+
+For anything else, [open an issue](https://github.com/VirtualCaffeineIO/vcio-apppackager-releases/issues) and attach the application log with anything sensitive removed.
 
 ---
 

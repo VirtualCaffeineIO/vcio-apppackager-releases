@@ -226,6 +226,24 @@ To try a package by hand, open an administrator command prompt in its `Package` 
 
 The Packages page lists everything in the output folder as a table, newest first, or by name, or with updates first, plus **Only with a new version**. Each row can be published straight to Intune without reopening the editor, checked with **Status** (for packages published from this computer), or reopened. A reopened package keeps every customization when you move to a new app version; only the installer and version change. The icon buttons open the Intune instructions, the folder in Explorer, or delete the package.
 
+### In Intune
+
+![Win32 apps of the tenant](screenshots/en/packages-intune.png)
+
+**In Intune**, at the top of the Packages page, lists every Win32 app in the tenant next to the application database, with apps that have a newer version first. It reads the tenant when you first open it; **Refresh** reads it again. Nothing in the tenant changes from this view until you publish.
+
+The **Source** column says how each app was matched:
+
+- **AppPackager**: published with this tool, recognised by the package mark in its notes or by a package on this computer that was published to it.
+- **Same MSI**: made some other way, but its MSI product code is an installer of that application in the database.
+- **Name match**: made some other way, with a name and publisher like a database entry. The installer itself could not be compared.
+- **Updates itself**: Microsoft 365 Apps, which update from the Office CDN.
+- **Not in database**: line-of-business apps and anything the database doesn't list.
+
+For apps made outside AppPackager, **Packaging** says whether the app is a **basic install** (the vendor installer with ordinary silent switches, simple detection, no requirements, dependencies or extra return codes) or **customised**. Select a customised app to see what makes it so: an install script, a wrapper such as a PowerShell script or PSAppDeployToolkit, MSI transforms or properties, a configuration file, a detection script, requirement rules, dependencies or extra return codes. A package from AppPackager would not reproduce those.
+
+Apps published with AppPackager that have a newer version get **Update to x.y**. With the package on this computer, the editor opens it at the new version with its customisations kept; build it and publish, and the publish step offers to update this app or to supersede it. Without the package here, a batch builds the new version from the database and publishes it as the batch settings say. **Status in Intune** and **Open in Intune** work for every row.
+
 ## Settings reference
 
 Settings lists its sections down the left side.

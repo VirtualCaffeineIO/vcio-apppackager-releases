@@ -18,7 +18,9 @@ The first start downloads three things and verifies each one:
 
 ![First start, every dependency downloaded and verified](screenshots/en/setup.png)
 
-Run from any folder you can write to, AppPackager is portable and keeps its data in `AppPackager-Data` beside the executable. To install it properly, use **Settings > General > Install for my user**: the executable goes to `%LOCALAPPDATA%\Programs\VCIO AppPackager`, adds it to the Start menu and *Installed apps*, and moves the data to `%LOCALAPPDATA%\VirtualCaffeine\AppPackager`. No administrator rights are needed either way.
+The first time you run the downloaded `VCIOAppPackager.exe`, it offers to install itself for your user: the executable goes to `%LOCALAPPDATA%\Programs\VCIO AppPackager`, with a Start menu entry and an *Installed apps* entry, and no administrator rights are needed. When a later download is newer than the installed copy, it offers to update it; when it is not, it offers to open the installed copy. If you choose **Run this copy**, it still uses the same settings and Intune connection as the installed copy, kept in `%LOCALAPPDATA%\VirtualCaffeine\AppPackager`.
+
+To run fully portable, with everything in `AppPackager-Data` beside the executable (for a USB stick, say), start it once with `--portable`. A folder that already has `AppPackager-Data` stays portable.
 
 ## The window
 

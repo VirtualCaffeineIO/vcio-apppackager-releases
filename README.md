@@ -11,7 +11,7 @@ This repository holds the releases, the daily application database and the user 
 ## Download
 
 1. Download `VCIO-AppPackager-<version>-win-x64.zip` from the [latest release](https://github.com/VirtualCaffeineIO/vcio-apppackager-releases/releases/latest) and check it against `SHA256SUMS.txt`.
-2. Extract it and run `VCIOAppPackager.exe`. Windows 10 or 11 x64. It runs portable by default, with its data in `AppPackager-Data` next to the executable.
+2. Extract it and run `VCIOAppPackager.exe`. Windows 10 or 11 x64. At first start it offers to install itself for your user (no administrator rights needed). Run it with `--portable` to keep everything next to the executable instead.
 
 Coming from 1.1.0 or earlier: the executable was renamed in 1.2.0, so download 1.2.0 once and install it by hand; updates work in the app again after that.
 

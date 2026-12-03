@@ -162,8 +162,8 @@ The device list comes from Intune's report functions (`retrieveDeviceAppInstalla
 The batch window publishes each package as soon as it's built, inside AppPackager, with this computer's connection. It offers the same same-name choices and the same assignment options as the publish dialog, including group search and exclusions, confirms the tenant and assignment before starting, retries a failed publish on its own, and exports a CSV report. From the command line:
 
 ```powershell
-VCIO.AppPackager.exe --batch 7zip.7zip,VideoLAN.VLC --mode Silent --publish --assign required --assign-to Group --group "Pilot devices,<group id>" --exclude-group Kiosks
-VCIO.AppPackager.exe --batch @workstations.vciobatch.json
+VCIOAppPackager.exe --batch 7zip.7zip,VideoLAN.VLC --mode Silent --publish --assign required --assign-to Group --group "Pilot devices,<group id>" --exclude-group Kiosks
+VCIOAppPackager.exe --batch @workstations.vciobatch.json
 ```
 
 Group names are looked up in Entra ID and must match exactly one group; otherwise the run stops before anything is built.

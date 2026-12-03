@@ -1,20 +1,53 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="620" viewBox="0 0 1440 620" role="img" aria-labelledby="title desc">
-<title id="title">VCIO AppPackager 1.0.0</title><desc id="desc">From installer to Intune. Control at every step. Prepare, customize, test and publish Windows applications in a visual workflow built on PSAppDeployToolkit.</desc>
-<defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#091325"/><stop offset=".6" stop-color="#102145"/><stop offset="1" stop-color="#142e62"/></linearGradient><linearGradient id="accent" x2="1" y2="1"><stop stop-color="#56ddff"/><stop offset="1" stop-color="#4976ff"/></linearGradient><radialGradient id="glow"><stop stop-color="#315cf5" stop-opacity=".3"/><stop offset="1" stop-color="#315cf5" stop-opacity="0"/></radialGradient></defs>
-<rect width="1440" height="620" rx="28" fill="url(#bg)"/>
-<circle cx="1200" cy="220" r="470" fill="url(#glow)"/>
-<g stroke="#80b4ff" stroke-opacity=".09" fill="none"><circle cx="1245" cy="305" r="320"/><circle cx="1245" cy="305" r="255"/><path d="M780 0v620M0 540h1440"/></g>
-<rect x="58" y="55" width="50" height="50" rx="14" fill="url(#accent)"/>
-<path d="m71 70 12-6 12 6v16l-12 6-12-6zM71 70l12 7 12-7M83 77v15" fill="none" stroke="#07162e" stroke-width="2.5" stroke-linejoin="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="500" viewBox="0 0 1440 500" role="img" aria-labelledby="title desc">
+<title id="title">VCIO AppPackager</title>
+<desc id="desc">Turn an installer into an Intune Win32 app: pick the app, shape the install, ship it to Microsoft Intune.</desc>
+<defs>
+<linearGradient id="rule" x1="0" x2="1"><stop stop-color="#1B76B5"/><stop offset="1" stop-color="#3BA7E8"/></linearGradient>
+<linearGradient id="cup" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#262A30"/><stop offset="1" stop-color="#17191D"/></linearGradient>
+<linearGradient id="line" gradientUnits="userSpaceOnUse" x1="120" y1="0" x2="1320" y2="0"><stop stop-color="#1B76B5"/><stop offset="1" stop-color="#3BA7E8"/></linearGradient>
+<clipPath id="card"><rect width="1440" height="500" rx="4"/></clipPath>
+<pattern id="grain" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#17191D" fill-opacity=".05"/></pattern>
+</defs>
+<rect width="1440" height="500" rx="4" fill="#F4F4F2"/>
+<rect width="1440" height="500" rx="4" fill="url(#grain)"/>
+<rect x="0" y="0" width="1440" height="8" fill="url(#rule)" clip-path="url(#card)"/>
 <g font-family="Segoe UI,Arial,sans-serif">
-<text x="124" y="77" fill="#ffffff" font-size="23" font-weight="700">VCIO AppPackager</text><text x="124" y="100" fill="#a6b9d9" font-size="15">VIRTUALCAFFEINE</text>
-<rect x="1273" y="58" width="108" height="36" rx="18" fill="#243d73" stroke="#4a6fab"/><text x="1327" y="82" text-anchor="middle" fill="#e4efff" font-size="17" font-weight="600">v1.0.0</text>
-<text x="58" y="171" fill="#63d5f5" font-size="15" letter-spacing="1.5" font-weight="700">APPLICATION PACKAGING FOR MICROSOFT INTUNE</text>
-<text x="54" y="242" fill="#ffffff" font-size="53" font-weight="700">From installer to Intune.</text>
-<text x="54" y="307" fill="#8aaeff" font-size="53" font-weight="700">Control at every step.</text>
-<text x="58" y="366" fill="#c5d4eb" font-size="21">Prepare, customize, test and publish Windows applications</text><text x="58" y="398" fill="#c5d4eb" font-size="21">in a visual workflow built on PSAppDeployToolkit.</text>
-<g fill="#142b50" stroke="#365680"><rect x="58" y="441" width="137" height="38" rx="19"/><rect x="207" y="441" width="142" height="38" rx="19"/><rect x="361" y="441" width="172" height="38" rx="19"/></g>
-<g fill="#d5e4fb" font-size="15" text-anchor="middle"><text x="126" y="466">Windows x64</text><text x="278" y="466">Intune ready</text><text x="447" y="466">PSAppDeployToolkit</text></g>
-<text x="58" y="580" fill="#9fb6d9" font-size="16">MSI / EXE</text><path d="M168 574h38m-6-5 6 5-6 5" fill="none" stroke="#58c9fa" stroke-width="2"/><text x="225" y="580" fill="#d5e4fb" font-size="16">.intunewin</text><text x="733" y="580" text-anchor="end" fill="#9fb6d9" font-size="16">virtualcaffeine.io</text>
-<text x="838" y="159" fill="#a9c2e8" font-size="13" font-weight="700" letter-spacing="2">YOUR DEPLOYMENT WORKFLOW</text>
-<rect x="838" y="185" width="530" height="72" rx="15" fill="#142748" stroke="#34527e"/><rect x="851" y="198" width="46" height="46" rx="12" fill="#24458a"/><text x="874" y="228" text-anchor="middle" fill="#b9d4ff" font-size="20" font-weight="700">01</text><text x="914" y="215" fill="#f3f7ff" font-size="21" font-weight="600">Prepare</text><text x="914" y="239" fill="#abc1df" font-size="16">Installer · dependencies · actions</text><rect x="838" y="273" width="530" height="72" rx="15" fill="#142748" stroke="#34527e"/><rect x="851" y="286" width="46" height="46" rx="12" fill="#24458a"/><text x="874" y="316" text-anchor="middle" fill="#b9d4ff" font-size="20" font-weight="700">02</text><text x="914" y="303" fill="#f3f7ff" font-size="21" font-weight="600">Customize</text><text x="914" y="327" fill="#abc1df" font-size="16">Your brand · user experience</text><rect x="838" y="361" width="530" height="72" rx="15" fill="#142748" stroke="#34527e"/><rect x="851" y="374" width="46" height="46" rx="12" fill="#24458a"/><text x="874" y="404" text-anchor="middle" fill="#b9d4ff" font-size="20" font-weight="700">03</text><text x="914" y="391" fill="#f3f7ff" font-size="21" font-weight="600">Review &amp; build</text><text x="914" y="415" fill="#abc1df" font-size="16">Detection · PSADT · .intunewin</text><rect x="838" y="449" width="530" height="72" rx="15" fill="#142748" stroke="#34527e"/><rect x="851" y="462" width="46" height="46" rx="12" fill="#155b69"/><text x="874" y="492" text-anchor="middle" fill="#77efda" font-size="20" font-weight="700">04</text><text x="914" y="479" fill="#f3f7ff" font-size="21" font-weight="600">Test &amp; publish</text><text x="914" y="503" fill="#abc1df" font-size="16">Validation · Microsoft Intune</text></g></svg>
+<text x="72" y="96" fill="#1B76B5" font-size="16" font-weight="700" letter-spacing="2.5">VIRTUALCAFFEINE</text>
+<text x="72" y="150" fill="#1A1C20" font-size="46" font-weight="700">VCIO AppPackager</text>
+<text x="72" y="196" fill="#3A3D44" font-size="22">Turn an installer into an Intune Win32 app.</text>
+<text x="72" y="226" fill="#62666E" font-size="17">PSAppDeployToolkit 4 package, detection script and .intunewin,</text>
+<text x="72" y="250" fill="#62666E" font-size="17">published to your tenant with groups and exclusions.</text>
+</g>
+<!-- The line from the installer to Intune, under the text -->
+<path d="M178 380 H650 M790 380 H1262" stroke="url(#line)" stroke-width="3" stroke-linecap="round"/>
+<!-- 1: the installer -->
+<g transform="translate(120 380)">
+<rect x="-58" y="-58" width="116" height="116" rx="4" fill="#FFFFFF" stroke="#DADAD6" stroke-width="2"/>
+<path d="M-18 -26 h24 l12 12 v40 h-36 z" fill="#F9F9F8" stroke="#17191D" stroke-width="3" stroke-linejoin="round"/>
+<path d="M6 -26 v12 h12" fill="none" stroke="#17191D" stroke-width="3" stroke-linejoin="round"/>
+<path d="M-9 4 h18 M-9 13 h12" stroke="#1B76B5" stroke-width="3" stroke-linecap="round"/>
+</g>
+<!-- 2: the package, a box in a cup -->
+<g transform="translate(720 380)">
+<rect x="-70" y="-70" width="140" height="140" rx="4" fill="url(#cup)"/>
+<path d="M-24 -14 l24 -12 l24 12 v28 l-24 12 l-24 -12 z" fill="#FFFFFF"/>
+<path d="M-24 -14 l24 12 l24 -12 M0 -2 v28" fill="none" stroke="#262A30" stroke-width="3" stroke-linejoin="round"/>
+<path d="M24 -4 h7 a9 9 0 0 1 0 18 h-7" fill="none" stroke="#FFFFFF" stroke-width="4"/>
+<path d="M-8 -36 c4 -8 -4 -12 0 -20 M8 -36 c4 -8 -4 -12 0 -20" fill="none" stroke="#8FCBF2" stroke-width="3" stroke-linecap="round"/>
+</g>
+<!-- 3: Intune, a cloud with a check -->
+<g transform="translate(1320 380)">
+<rect x="-58" y="-58" width="116" height="116" rx="4" fill="#1B76B5"/>
+<path d="M-26 12 a14 14 0 0 1 4 -27 a19 19 0 0 1 36 2 a13 13 0 0 1 0 25 z" fill="#FFFFFF"/>
+<path d="M-9 1 l6 6 l12 -12" fill="none" stroke="#1B76B5" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g font-family="Segoe UI,Arial,sans-serif" text-anchor="middle">
+<text x="120" y="470" fill="#1A1C20" font-size="18" font-weight="700">Pick the app</text>
+<text x="720" y="482" fill="#1A1C20" font-size="18" font-weight="700">Shape the install</text>
+<text x="1320" y="470" fill="#1A1C20" font-size="18" font-weight="700">Ship it to Intune</text>
+</g>
+<g font-family="Segoe UI,Arial,sans-serif" font-size="14" fill="#62666E" text-anchor="middle">
+<text x="420" y="356">winget catalog or your own .msi / .exe</text>
+<text x="1020" y="356">Sandbox test, then publish</text>
+</g>
+</svg>

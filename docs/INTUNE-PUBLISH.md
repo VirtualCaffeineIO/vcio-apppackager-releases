@@ -21,8 +21,8 @@ The automatic setup signs an administrator in once, in the browser, through *Mic
 
 The registration it creates or repairs:
 
-- name **VCIO AppPackager**, single tenant, tagged so a second run finds it again instead of making a duplicate;
-- public client with the redirect `http://localhost`, and no client secret;
+- name **VCIO AppPackager**, single tenant, tagged by the setup. A later run uses the registration saved on this computer again. Any other tagged registration is shown first (owners, certificates, creation date) and used only if you agree. One holding anything the setup never adds (a client secret, a web or single-page redirect, another tool's certificate, other permissions, other organisations) is never used: a new one is created;
+- the redirect `http://localhost` for the browser sign-in, *Allow public client flows* off (no device-code or password sign-in), and no client secret;
 - the Microsoft Graph permissions below, with admin consent for the whole organization.
 
 | Permission | Type | What it's for |
@@ -32,11 +32,11 @@ The registration it creates or repairs:
 
 A connection set up before 1.1.0 doesn't have `Group.ReadBasic.All` yet. It keeps working for everything else, and AppPackager asks for the group permission on its own token, so signing in never breaks. Until an admin consents, the publish dialog shows a hint and a consent link and accepts pasted object IDs. Running the connection setup again also adds it.
 
-For an account connection the admin needs an active Global Administrator, Application Administrator or Cloud Application Administrator role; consenting to Graph permissions may additionally need a Global Administrator or Privileged Role Administrator. If the role comes through Privileged Identity Management, activate it first (the window links to *PIM > My roles*) and give it a minute or two. If your admin account isn't your daily one, type it under *Administrator account* and the Microsoft page opens with it. When the person running the setup can create the registration but not consent, the registration is still created and AppPackager shows the admin consent link for someone who can.
+For an account connection the admin needs an active Global Administrator, Application Administrator or Cloud Application Administrator role; consenting to Graph permissions may additionally need a Global Administrator or Privileged Role Administrator. If the role comes through Privileged Identity Management, activate it first (the window links to *PIM > My roles*) and give it a minute or two. If your admin account isn't your daily one, type it under *Administrator account* and the Microsoft page opens with it. When the person running the setup can create the registration but not consent, the registration is still created and AppPackager shows the admin consent link for someone who can. The link names the two permissions; a connection code only gets a link for the registration this computer's setup made.
 
 **The certificate.** RSA 2048, created for your Windows user, valid 6, 12 (the default) or 24 months. The key lives in the TPM when the computer has one, otherwise in the Windows key store, and is never exportable. Only the public part goes to the registration, named `VCIO AppPackager - <computer>`, and any keys other tools added are left alone. AppPackager gets tokens with a short assertion signed by that key (PS256) and proves the connection by reading one app. A new key or permission takes a minute or two to reach every Entra server, so the window waits and retries.
 
-Because the application permission covers every Intune app in the tenant, keep track of which computers hold a certificate. *Settings > Microsoft Intune* shows its thumbprint, expiry and where the key lives. *Disconnect* deletes the certificate and its key from this computer; the public part stays on the registration until it expires or an admin removes it under *App registrations > VCIO AppPackager > Certificates & secrets*. A month before expiry AppPackager asks you to reconnect: the new certificate is added beside the current one, which keeps working until the new one has a token. Switching to an account connection replaces the certificate once the account works, after asking. With Microsoft Entra Workload ID, Conditional Access for workload identities can restrict where the registration signs in from. In Intune and Entra logs the actor is the application *VCIO AppPackager*.
+Because the application permission covers every Intune app in the tenant, keep track of which computers hold a certificate. *Settings > Microsoft Intune* shows its thumbprint, expiry and where the key lives. *Disconnect* removes this computer's key from the registration and deletes the certificate and its key from this computer. A certificate added before 1.4.1 can't be removed that way: an admin removes it under *App registrations > VCIO AppPackager > Certificates & secrets* (each key is named after its computer). A month before expiry AppPackager asks you to reconnect: the new certificate is added beside the current one, which keeps working until the new one has a token, and the previous key is then removed from the registration. Switching to an account connection replaces the certificate once the account works, after asking. With Microsoft Entra Workload ID, Conditional Access for workload identities can restrict where the registration signs in from. In Intune and Entra logs the actor is the application *VCIO AppPackager*.
 
 **The account session.** After the setup you sign in with the new registration. The refresh token is kept encrypted for your Windows user with DPAPI (`intune-session.dat` in the data folder), so you don't sign in for every publish. *Sign out* deletes it.
 
@@ -48,7 +48,7 @@ Because the application permission covers every Intune app in the tenant, keep t
 2. Redirect URI: platform *Public client/native (mobile & desktop)*, value `http://localhost`.
 3. *API permissions > Add a permission > Microsoft Graph > Delegated permissions*: `DeviceManagementApps.ReadWrite.All` (the only one the script needs) and `Group.ReadBasic.All` (optional, for AppPackager's group search).
 4. *Grant admin consent*. An Application Administrator, Cloud Application Administrator or Privileged Role Administrator can do this; an Intune Administrator alone can't.
-5. For the device-code sign-in only: *Authentication > Advanced settings > Allow public client flows* = **Yes**.
+5. Leave *Authentication > Advanced settings > Allow public client flows* at **No**.
 6. Copy the *Application (client) ID* and *Directory (tenant) ID* from *Overview* into *Settings > Microsoft Intune > Or type the registration by hand*.
 
 There's no client secret. Permissions are delegated, so the script can never do more than the person signed in.
@@ -100,7 +100,7 @@ powershell -ExecutionPolicy Bypass -File .\Publish-ToIntune.ps1 -TenantId contos
 |---|---|
 | `-ValidateOnly` | Checks files and values and sends nothing |
 | `-CertificateThumbprint` | Connects as the application with that certificate instead of a user |
-| `-DeviceCode` | Device-code sign-in instead of the browser. Conditional Access often blocks it, so prefer the browser. |
+| `-DeviceCode` | No longer supported (from 1.4.1 the registration doesn't allow device-code sign-in). Use the browser. |
 | `-IfExists Ask\|Fail\|Update\|Supersede\|CreateNew` | What to do when an app with this name exists, or (if none) an app of the same product under another name, found by the package mark in its notes. `Ask` is the default and prompts; with `-Force` it stops instead. `Update` replaces content and settings and keeps assignments. `Supersede` creates a new app that supersedes the newest match. |
 | `-SupersedenceType Update\|Replace` | With `Supersede`: `Update` (default) installs over the earlier version, `Replace` has Intune uninstall it first |
 | `-AppId <id>` | The app to update or supersede, skipping the lookup by name |
@@ -109,12 +109,12 @@ powershell -ExecutionPolicy Bypass -File .\Publish-ToIntune.ps1 -TenantId contos
 | `-GroupId` | With `Group`: one or more object IDs, comma-separated |
 | `-ExcludeGroupId` | Object IDs to exclude, comma-separated. Works with every target and uses the same intent. A group can't be both included and excluded. |
 | `-Force` | No confirmation prompts |
-| `-GraphUrl`, `-LoginUrl` | National cloud endpoints |
+| `-GraphUrl`, `-LoginUrl` | National cloud endpoints (Microsoft hosts over https only) |
 
 What a run does:
 
 1. Reads `intune-app.json`, checks the files are there, that the `.intunewin` still matches the SHA256 recorded at build time, and that its `Detection.xml` carries the encryption data.
-2. Signs in: authorization code with PKCE in the browser, answered on a local port, or a device code, or the certificate.
+2. Signs in: authorization code with PKCE in the browser, answered on a local port (only the answer carrying this sign-in's state counts), or the certificate.
 3. Looks for an app with exactly this name, then for an app of the same product under a different name (the `VCIO package mark: ...` line in its notes). It warns when you create a second app of a product anyway, since two such apps on the same devices fight over Windows Installer and satisfy each other's detection. Inside AppPackager the list matches the app name as a whole word, so "Git 2.45" matches and "GitHub Desktop" doesn't; only an exact name is preselected, and an app AppPackager didn't create is updated only if you choose it.
 4. Creates the app and a content version, uploads the encrypted content in blocks, commits it, and waits for Intune to confirm. Throttling and transient errors are retried.
 5. Deletes the app again if anything fails after it was created, so no empty entries are left behind.
@@ -124,7 +124,7 @@ What a run does:
 
 Then open the link, or *Apps > Windows* in the [Intune admin center](https://intune.microsoft.com), check the app, and assign it to a pilot group before going wide.
 
-Inside AppPackager the same script runs in the background with the session handed over, so there's no PowerShell window and no second sign-in, and the dialog shows each step, the upload percentage and time remaining.
+Inside AppPackager a package is tested or published only when its files are exactly what a build on this computer, by your Windows user, wrote (`package-manifest.json`, keyed with a secret of your user). A package folder that came from a share, a sync or an email, or was changed after the build, has to be built again. The same script runs in the background with the session handed over, so there's no PowerShell window and no second sign-in, and the dialog shows each step, the upload percentage and time remaining.
 
 ## Update or supersede
 
@@ -144,6 +144,8 @@ Supersedence follows Intune's rules ([Microsoft Learn](https://learn.microsoft.c
 - With an *available* assignment, Company Portal shows only the new app.
 - A chain (A superseded by B, B by C) ends at its last app, and Intune allows at most 10 apps per chain. Unassign and delete versions nobody runs any more.
 - With an account connection, linking apps needs the Intune *Mobile apps > Relate* permission, which Intune Administrator and Application Manager have. The certificate's application permission covers it.
+
+When the same version is already in Intune there's nothing to supersede: the script stops and publishes nothing (update that app instead, after the check for changes made in Intune).
 
 The publish dialog lists apps with this name and, through the package mark, apps of the same product under another name. Each has *Update*, and the newest earlier version has *New app that supersedes*. The batch window and `--if-exists Supersede` supersede the newest app with the same name. If Intune refuses the link, add it in the admin center under the new app's *Properties > Supersedence*.
 
@@ -178,9 +180,9 @@ Assignments AppPackager creates follow the package's installation type. A silent
 |---|---|
 | `AADSTS65001`, `AADSTS90094` | No admin consent for `DeviceManagementApps.ReadWrite.All`. An Application Administrator, Cloud Application Administrator or Privileged Role Administrator can grant it. A missing consent for `Group.ReadBasic.All` only disables group search, and the dialog offers the link. |
 | `AADSTS50011` | Add the *Mobile and desktop applications* platform with exactly `http://localhost` |
-| `AADSTS7000218`, or a request for a client secret | The registration isn't a public client: add the platform above, and for `-DeviceCode` also allow public client flows |
+| `AADSTS7000218`, or a request for a client secret | The registration has no *Mobile and desktop applications* platform with `http://localhost`: add it |
 | `AADSTS700016`, `AADSTS90002` | Wrong application ID or tenant |
-| `AADSTS53003` | Conditional Access blocked the sign-in; with `-DeviceCode`, use the browser instead |
+| `AADSTS53003` | Conditional Access blocked the sign-in |
 | `AADSTS700027` | This computer's certificate isn't on the registration, or was added seconds ago. Wait a minute or connect with the certificate again. |
 | `AADSTS700024` | The computer's clock is wrong |
 | Sign-in not completed within 5 minutes | The browser was closed; run again |

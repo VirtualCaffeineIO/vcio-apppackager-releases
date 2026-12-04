@@ -16,7 +16,9 @@ Packages built with AppPackager run as SYSTEM on every device they're assigned t
 
 ## What AppPackager checks for you
 
-**Installers from the catalog** come from the vendor URL in the winget manifest, only over https, and must match the manifest's full SHA256. A row without one isn't downloaded, and a file that doesn't match is thrown away. Switches that point at a network path, an address, an MSI transform or a patch are flagged. AppPackager also remembers the Authenticode publisher of each app's installers: when a later version is unsigned or signed by someone else, the editor asks before using it and a batch builds it but doesn't publish it. A database older than the one on this computer is never taken.
+**The application database** is signed every day by its build, with a key held in Azure Key Vault that cannot be exported (ECDSA P-256). AppPackager holds the public key and reads no database, downloaded, imported or already on this computer, without a valid signature by it (`catalog.json.gz.sig`). A database older than the one on this computer is never taken either.
+
+**Installers from the catalog** come from the vendor URL in the winget manifest, only over https, and must match the manifest's full SHA256. A row without one isn't downloaded, and a file that doesn't match is thrown away. Switches that point at a network path, an address, an MSI transform or a patch are flagged. AppPackager also remembers the Authenticode publisher of each app's installers: when a later version is unsigned or signed by someone else, the editor asks before using it and a batch builds it but doesn't publish it.
 
 **PSAppDeployToolkit** comes from the project's official GitHub releases. The zip of a release AppPackager knows must match its published SHA-256, and every program, library and module file of any release must carry a valid Authenticode signature from the toolkit's publisher (libraries from Microsoft or the .NET Foundation). The installed copy gets a keyed list of all its files, checked before every build together with the module and launcher signatures, so a changed or added file never ends up in a package. A copy that fails is reinstalled from the official release. A new template is also checked for structure before it replaces the working one.
 
@@ -24,7 +26,7 @@ Packages built with AppPackager run as SYSTEM on every device they're assigned t
 
 **Portable mode** uses an `AppPackager-Data` folder beside the executable only when this Windows user started it with `--portable` there (the folder gets a marker only this user can make). A folder that came with a download is ignored, and a network folder is never used.
 
-**IntuneWinAppUtil.exe** comes from Microsoft's repository and is used only with a valid signature whose organisation is exactly Microsoft Corporation. Otherwise it's deleted and the built-in packager is used. The Office Deployment Tool, cached or freshly downloaded from the Microsoft Download Center, gets the same check.
+**IntuneWinAppUtil.exe** is version 1.8.7 from Microsoft's repository, taken from the commit of that release and used only when it matches the SHA-256 of that file and carries a valid signature whose organisation is exactly Microsoft Corporation. Otherwise it's deleted and the built-in packager is used. The Office Deployment Tool, cached or freshly downloaded from the Microsoft Download Center, gets the same check.
 
 **Generated scripts** write every value you type as a single-quoted PowerShell literal, registry types, Office products and language codes only from fixed lists, and comments without anything that could end them. Windows PowerShell parses each script before the package is built.
 
@@ -32,7 +34,7 @@ Packages built with AppPackager run as SYSTEM on every device they're assigned t
 
 **Updates to AppPackager** are found through `SHA256SUMS.txt` on the latest release of `VirtualCaffeineIO/vcio-apppackager-releases` (falling back to the GitHub API, then the release page). A check that can't read anything says so instead of claiming you're up to date. The download must match `SHA256SUMS.txt` and the expected version, and a release only installs an update that is validly signed with the certificate of Virtual Caffeine IO LLC issued by Azure Artifact Signing (subject compared exactly) and whose product name is VCIO AppPackager. Only text files next to the executable are refreshed. The running executable is renamed, never overwritten, and a failed update changes nothing.
 
-**Releases** are built by GitHub Actions from the release commit, only after the unit tests and interface checks pass. The executable and the embedded scripts are signed with Azure Artifact Signing under the certificate `CN=Virtual Caffeine IO LLC`, the signature is verified on the build runner before packaging, and every release carries SHA256 checksums. See [docs/SIGNING.md](docs/SIGNING.md).
+**Releases** are built by GitHub Actions from a commit on `main`, only after the unit tests and interface checks pass. Testing runs without any secret; signing and publishing run in separate jobs of a protected environment limited to `main`. The executable and the embedded scripts are signed with Azure Artifact Signing under the certificate `CN=Virtual Caffeine IO LLC`, the signature is verified again before publishing, and every release carries SHA256 checksums. Workflow actions are pinned to commits and NuGet restores to lock files. See [docs/SIGNING.md](docs/SIGNING.md).
 
 ## Intune connection and credentials
 

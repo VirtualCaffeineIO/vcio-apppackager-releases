@@ -256,6 +256,26 @@ An app made outside AppPackager that matches the database can be brought under A
 
 **Assignments...**, in the details of any app in **In Intune** and in **Status in Intune**, lists the current assignments of the app and lets you remove them or add new ones with the same choices as publishing: required, available or uninstall; groups, all users or all devices; excluded groups. Nothing changes until **Save assignments**. Intune keeps exactly the list you save, and every assignment you keep is written back as it was, with its filter, deadline and notification settings. Before saving, AppPackager reads the assignments again: if someone changed them in Intune after you opened the window, nothing is saved and the window shows them as they are now. Apps with assignments from a policy set are changed in the policy set instead.
 
+#### Changes made in Intune
+
+![An app changed in Intune](screenshots/en/packages-intune-changed.png)
+
+Every time AppPackager writes an app (publish, take over, assignments), it records what it set: the app's settings, its content version and its assignments. The record is kept on this computer, and a short line goes at the end of the app's notes, for example `VCIO state: 3f9a1c2b7e4d, 2026-12-04`. That line lets any computer running AppPackager tell whether the app was changed since. Leave it in the notes.
+
+When **In Intune** reads the tenant, apps changed since AppPackager set them show **Changed in Intune** in the Source column, and the filter has a **Changed in Intune** entry. Select one to see each change, with what AppPackager set and what Intune has now. If the last change was made from another computer, this one can tell that the app changed but not what: open it in Intune to see. Changes are found when AppPackager reads the tenant, not as they happen.
+
+**Keep Intune's changes**, in the details, accepts them as they are: nothing else changes in Intune, and the app is no longer flagged. Apps published before 1.4.0 have no record yet: **Start tracking** records them as they are now.
+
+Before any update, takeover or assignment change, AppPackager reads the app again. If it was changed in Intune, it shows the changes first:
+
+![Keep or overwrite changes made in Intune](screenshots/en/drift.png)
+
+- **Keep Intune's changes**: the update goes ahead and keeps changes such as the name, description, owner, requirement rules and assignments. Commands, detection, return codes, version and content always come from the new package.
+- **Overwrite...**: puts back what AppPackager set, including its assignments. You confirm it, and it is written to the drift history (`drift\<tenant>\history.log` in the AppPackager data folder) and the log.
+- **Cancel**: nothing is written.
+
+Overwrite needs the record of this computer, so it is offered only on the computer that set the app last. A batch has no one to ask: it keeps the changes made in Intune and says so on the item.
+
 ## Settings reference
 
 Settings lists its sections down the left side.

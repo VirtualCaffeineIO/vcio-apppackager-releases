@@ -170,6 +170,7 @@ If something fails, the window explains the likely cause and the fix: role not a
 
 - **App with the same name.** *Ask* lists the tenant's apps with this name. Update one (it keeps its assignments and gets the new content immediately), create a new app that supersedes the earlier version, or create a separate app. Only an exact name match is preselected.
 - **Same product, different name.** The package mark is written into the Intune app's notes, so an app of the same product under another name appears in the list too. Creating a second one asks for confirmation, because two apps of one product assigned to the same devices fight over Windows Installer and one satisfies the other's detection.
+- **App groups.** For a new app, AppPackager can create one Entra ID security group per intent, named `App-{Name}-Required`, `-Available` and `-Uninstall` (Notepad++ becomes `NotepadPP`), and assign each to the app with its intent. App groups are off until you tick them in the dialog or turn them on for the tenant in Settings. Untick a group or edit its name before publishing; **Check names** shows which groups exist already (they are reused, with their number of users and devices) and which will be created. A group with both users and devices, or user groups next to device groups, gets a warning, because Intune doesn't evaluate users against devices. Intune allows one intent per group and app, so the Uninstall group isn't excluded from Required: take a device out of Required when you add it to Uninstall. The pattern, words, default groups, description and an optional owner are set per tenant in *Settings > Intune > App groups*. Creating groups needs `Group.ReadWrite.All`, which AppPackager asks for only at this point, never in the connection setup: approve it in the browser, or, if your account can't, send an administrator the link the dialog gives (for that permission only, approved once per tenant). With app groups on, the assignment choice below is hidden. An update of an existing app keeps its assignments.
 - **Assignment.** None (assign later in Intune, which is the recommended default), *available* or *required*, for one or more groups, all users or all devices. Find groups by typing part of the name, pick a group used before, or paste an object ID. **Excluded groups** work with any target and take the same intent. A broad *required* assignment asks for confirmation. A connection set up before 1.1.0 needs a one-time admin consent for `Group.ReadBasic.All` before search works; until then the dialog offers the consent link, and object IDs still work.
 - **Advanced.** **Run in a PowerShell window**, or **Copy command** to run `Publish-ToIntune.ps1` yourself. The script works without AppPackager.
 - **Validate package** runs every check offline.
@@ -231,7 +232,7 @@ The Packages page lists everything in the output folder as a table, newest first
 
 ![Win32 apps of the tenant](screenshots/en/packages-intune.png)
 
-**In Intune**, at the top of the Packages page, lists every Win32 app in the tenant next to the application database, with apps that have a newer version first. It reads the tenant when you first open it; **Refresh** reads it again. Nothing in the tenant changes from this view until you publish.
+**In Intune**, a page of its own in the top bar (Ctrl+5), names the tenant and lists every Win32 app in the tenant next to the application database, with apps that have a newer version first. It reads the tenant when you first open it; **Refresh** reads it again. Nothing in the tenant changes from this view until you publish.
 
 The **Source** column says how each app was matched:
 
@@ -254,6 +255,8 @@ An app made outside AppPackager that matches the database can be brought under A
 **Supersede** is offered for every matched app, and is the only choice for a customised one. The publish step creates a new app from the package that supersedes the old one, set to **Uninstall first** so Intune removes the old app before installing the new one where you assign it. Assign it to a pilot group first. The old app is not changed.
 
 #### Assignments
+
+**Edit**, at the top of the details of an app AppPackager published, opens its package in the editor when the package is on this computer. An app published from another computer can't be edited here yet.
 
 **Assignments...**, in the details of any app in **In Intune** and in **Status in Intune**, lists the current assignments of the app and lets you remove them or add new ones with the same choices as publishing: required, available or uninstall; groups, all users or all devices; excluded groups. Nothing changes until **Save assignments**. Intune keeps exactly the list you save, and every assignment you keep is written back as it was, with its filter, deadline and notification settings. Before saving, AppPackager reads the assignments again: if someone changed them in Intune after you opened the window, nothing is saved and the window shows them as they are now. Apps with assignments from a policy set are changed in the policy set instead.
 

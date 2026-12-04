@@ -20,7 +20,7 @@ Releases are signed with the existing VirtualCaffeine Artifact Signing account. 
 | Endpoint | `https://wus2.codesigning.azure.net/` |
 | Timestamp | `http://timestamp.acs.microsoft.com` |
 
-Certificates from `mdo-windows-release` carry `CN=Virtual Caffeine IO LLC, O=Virtual Caffeine IO LLC, L=Camano Island, S=Washington, C=US` (checked 2026-12-03), which is in `AppInfo.TrustedPublishers`. The service issues a new three-day certificate daily; the RFC 3161 timestamp keeps signatures valid after it expires. If the identity validation ever changes name, add the new name to `TrustedPublishers` one release before signing with it, or copies already installed will refuse the update.
+Certificates from `mdo-windows-release` carry `CN=Virtual Caffeine IO LLC, O=Virtual Caffeine IO LLC, L=Camano Island, S=Washington, C=US` (checked 2026-12-03), which is in `AppInfo.TrustedPublishers`. Releases are built with `-p:OfficialBuild=true` and then refuse any update that is not signed with exactly that subject, by a `Microsoft ID Verified CS` issuer, with the product name `VCIO AppPackager` (the profile also signs another product). The service issues a new three-day certificate daily; the RFC 3161 timestamp keeps signatures valid after it expires. If the identity validation ever changes name, add the new name to `TrustedPublishers` one release before signing with it, or copies already installed will refuse the update.
 
 ### In the build workflow (preferred)
 

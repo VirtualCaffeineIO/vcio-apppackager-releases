@@ -20,7 +20,7 @@ The first start downloads three things and verifies each one:
 
 The first time you run the downloaded `VCIOAppPackager.exe`, it offers to install itself for your user: the executable goes to `%LOCALAPPDATA%\Programs\VCIO AppPackager`, with a Start menu entry and an *Installed apps* entry, and no administrator rights are needed. When a later download is newer than the installed copy, it offers to update it; when it is not, it offers to open the installed copy. If you choose **Run this copy**, it still uses the same settings and Intune connection as the installed copy, kept in `%LOCALAPPDATA%\VirtualCaffeine\AppPackager`.
 
-To run fully portable, with everything in `AppPackager-Data` beside the executable (for a USB stick, say), start it once with `--portable`. A folder that already has `AppPackager-Data` stays portable.
+To run fully portable, with everything in `AppPackager-Data` beside the executable (for a USB stick, say), start it once with `--portable`. From then on that copy stays portable for your Windows user. An `AppPackager-Data` folder that came with a download, or one made before 1.4.1, is ignored until you start the copy once with `--portable`, and a network folder is never used.
 
 ## The window
 
@@ -126,11 +126,12 @@ The result for 7-Zip:
   Sandbox\        the Windows Sandbox test
   project.json    every option, for reopening or rebuilding
   build.log
+  package-manifest.json   what the build wrote, for the checks before tests and publishing
 ```
 
 ![The finished package](screenshots/en/generated.png)
 
-The result card shows the install and uninstall commands, the `.intunewin` SHA256, **Publish now** when you're connected, **Open folder**, **Intune instructions** (every field, for entering by hand) and the tests. Change anything afterwards and the editor marks the package outdated and disables publishing and testing until you build again.
+The result card shows the install and uninstall commands, the `.intunewin` SHA256, **Publish now** when you're connected, **Open folder**, **Intune instructions** (every field, for entering by hand) and the tests. Change anything afterwards and the editor marks the package outdated and disables publishing and testing until you build again. The same goes for the files: tests and publishing only start when the package folder still holds exactly what your build wrote, so a package copied from a share, a sync or an email, or edited by hand, is built again first.
 
 ## Testing a package
 

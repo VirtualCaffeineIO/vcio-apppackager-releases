@@ -12,9 +12,9 @@ Releases are code-signed by Virtual Caffeine IO LLC. If SmartScreen still shows 
 
 The first start downloads three things and verifies each one:
 
-- the application database, rebuilt every day from winget-pkgs;
+- the application database, rebuilt every day from winget-pkgs and signed by VirtualCaffeine (AppPackager uses no database without that signature);
 - the PSAppDeployToolkit 4 template, accepted only with a valid Authenticode signature;
-- Microsoft's IntuneWinAppUtil, also signature-checked. It's optional: AppPackager has its own packager that produces the same `.intunewin`.
+- Microsoft's IntuneWinAppUtil 1.8.7, checked against the file Microsoft published and its signature. It's optional: AppPackager has its own packager that produces the same `.intunewin`.
 
 ![First start, every dependency downloaded and verified](screenshots/en/setup.png)
 
@@ -288,7 +288,7 @@ Settings lists its sections down the left side.
 | Company | Company name, logo, accent color and dialog style for new packages |
 | Defaults | Installation type, countdown, blocking, disk check, existing-version handling and what to do when removal fails, messages, preferred architecture and installer language |
 | Microsoft Intune | Account or certificate connection, tenant, subscription check, certificate renewal, disconnect |
-| Components | The application database and its update address, how often it's checked, re-download and offline import; PSAppDeployToolkit; IntuneWinAppUtil |
+| Components | The application database and its update address, how often it's checked, re-download and offline import (put `catalog.json.gz` and `catalog.json.gz.sig` from the *catalog* release in one folder, then import the `.gz`; the two names must stay exactly as published); PSAppDeployToolkit; IntuneWinAppUtil |
 | About | Version, executable signature, author and licenses |
 
 ![Settings, General](screenshots/en/settings.png)

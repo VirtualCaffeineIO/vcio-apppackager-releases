@@ -22,24 +22,22 @@ Releases are signed with the existing VirtualCaffeine Artifact Signing account. 
 
 Certificates from `mdo-windows-release` carry `CN=Virtual Caffeine IO LLC, O=Virtual Caffeine IO LLC, L=Camano Island, S=Washington, C=US` (checked 2026-12-03), which is in `AppInfo.TrustedPublishers`. Releases are built with `-p:OfficialBuild=true` and then refuse any update that is not signed with exactly that subject, by a `Microsoft ID Verified CS` issuer, with the product name `VCIO AppPackager` (the profile also signs another product). The service issues a new three-day certificate daily; the RFC 3161 timestamp keeps signatures valid after it expires. If the identity validation ever changes name, add the new name to `TrustedPublishers` one release before signing with it, or copies already installed will refuse the update.
 
-### In the build workflow (preferred)
+### In the build workflow
 
-The workflow signs `VCIOAppPackager.exe` and the two companion scripts embedded in it (`Publish-ToIntune.ps1`, `Sandbox-Test.ps1`). It signs in with GitHub's OIDC token through a federated credential, so no secret is stored in GitHub. It needs one Entra identity, which requires Aaron's approval before it is created:
+`build.yml` has three jobs. **build** runs the tests and captures with no secret and no OIDC token, for pull requests and pushes to `main`. **sign** (a push to `main`, or *Run workflow* on `main`) signs the two companion scripts embedded in the executable (`Publish-ToIntune.ps1`, `Sandbox-Test.ps1`), builds the release with them, then signs `VCIOAppPackager.exe`. **release** checks the signature again and publishes the zip and `SHA256SUMS.txt` with `RELEASES_TOKEN`. `sign` and `release` run in the GitHub environment `release`, whose deployments are limited to `main`; `RELEASES_TOKEN` is a secret of that environment only. Actions are pinned to commits and the `TrustedSigning` module to a version. A release is always signed: missing settings, a failed signing, or a signature that is not valid and timestamped stops it (`tools/Assert-Signature.ps1`). A published release is never signed afterwards.
 
-1. An app registration, for example `vcio-apppackager-signing`, with no secret and no API permissions.
-2. A federated credential on it for GitHub Actions. The VirtualCaffeineIO organisation issues OIDC subjects with immutable IDs: `repo:VirtualCaffeineIO@202211126/vcio-apppackager@1481454913:ref:refs/heads/main` (taken from the `azure/login` log). A credential with the plain-name subject does not match. Tag builds would need one credential per tag, so release from `main`.
+The signing job signs in with GitHub's OIDC token through a federated credential, so no Azure secret is stored in GitHub:
+
+1. The app registration `vcio-apppackager-signing`, with no secret and no API permissions.
+2. A federated credential for the environment. The VirtualCaffeineIO organisation issues OIDC subjects with immutable IDs, and a job in an environment gets the environment subject: `repo:VirtualCaffeineIO@202211126/vcio-apppackager@1481454913:environment:release` (credential `github-release-env`, added 2026-12-04). A credential with the plain-name subject does not match. The older `ref:refs/heads/main` credentials are no longer used by the workflows and can be deleted once 1.4.2 is released.
 3. **Artifact Signing Certificate Profile Signer** for its service principal, scoped to `mdo-windows-release`.
 4. Repository variables `AZURE_CLIENT_ID` and `AZURE_TENANT_ID`. The account, profile and endpoint default to the values above; `SIGNING_ENDPOINT`, `SIGNING_ACCOUNT` and `SIGNING_PROFILE` override them.
 
-With `AZURE_CLIENT_ID` empty the build is unsigned. Once it is set, a signing that does not produce a valid, timestamped signature stops the release (`tools/Assert-Signature.ps1`).
-
 ```bash
-APP_ID=$(az ad app create --display-name vcio-apppackager-signing --query appId -o tsv)
-az ad sp create --id "$APP_ID"
 az ad app federated-credential create --id "$APP_ID" --parameters '{
-  "name": "github-main-ids",
+  "name": "github-release-env",
   "issuer": "https://token.actions.githubusercontent.com",
-  "subject": "repo:VirtualCaffeineIO@202211126/vcio-apppackager@1481454913:ref:refs/heads/main",
+  "subject": "repo:VirtualCaffeineIO@202211126/vcio-apppackager@1481454913:environment:release",
   "audiences": ["api://AzureADTokenExchange"]
 }'
 PROFILE=$(az resource show -g rg-mdo-sensor --namespace Microsoft.CodeSigning \
@@ -48,15 +46,21 @@ PROFILE=$(az resource show -g rg-mdo-sensor --namespace Microsoft.CodeSigning \
 az role assignment create --assignee "$APP_ID" --role "Artifact Signing Certificate Profile Signer" --scope "$PROFILE"
 ```
 
-### On a Windows machine (no new identity)
+## The application database signature
 
-Needs the Windows SDK's x64 `signtool.exe`, Microsoft's matching x64 `Azure.CodeSigning.Dlib.dll` with the Artifact Signing client dependencies, the GitHub CLI, and `az login` as the existing account that holds the Signer role on `mdo-windows-release`. After the workflow has published `vX.Y.Z` unsigned:
+`catalog.json.gz` gives the installer links, their SHA-256, the switches and the detection of every package built from it, so the application reads only a database signed by VirtualCaffeine.
 
-```powershell
-.\tools\Sign-Release.ps1 -Version X.Y.Z -ArtifactSigning -Dlib <path>\x64\Azure.CodeSigning.Dlib.dll -Upload
-```
+| Setting | Value |
+|---|---|
+| Key Vault | `kv-vcio-apppkg` (resource group `rg-mdo-sensor`, West US 2, RBAC, purge protection) |
+| Key | `catalog-signing`, EC P-256, not exportable, operations sign and verify |
+| Signing identity | `vcio-apppackager-signing`: *Key Vault Crypto User* on that key only |
+| Algorithm | ES256 over `SHA-256("VCIO AppPackager application database v1\n" + <lowercase hex SHA-256 of catalog.json.gz> + "\n")` |
+| Signature file | `catalog.json.gz.sig` beside the database (JSON: format, alg, sha256, signature, kid) |
 
-The script downloads the release from `VirtualCaffeineIO/vcio-apppackager-releases`, checks it against `SHA256SUMS.txt`, signs the executable (`signtool sign /fd SHA256 /tr http://timestamp.acs.microsoft.com /td SHA256 /dlib ... /dmdf signing-metadata.json`), verifies it (`signtool verify /pa /v /tw`), rebuilds the zip and `SHA256SUMS.txt`, and replaces them in the release. This path signs the executable only; the scripts embedded in it stay unsigned. Keep credentials out of the repository and out of chat.
+The `build` job of `catalog.yml` parses winget-pkgs without any secret. The `publish` job (environment `release`) asks Key Vault to sign the digest printed by `VCIO.CatalogBuilder --signing-digest`, writes the signature file with `--write-signature`, which fails unless the public key pinned in `src/AppPackager/Core/CatalogSignature.cs` accepts it, and only then uploads. The variable `CATALOG_SIGNING_KEY` overrides the key address. A release of the application waits until `catalog.json.gz.sig` is published.
+
+To change the key: create the new key, add its public key (SubjectPublicKeyInfo, base64) to `CatalogSignature.PinnedKeys` and release, then point `CATALOG_SIGNING_KEY` at the new key, and remove the old public key a release later. A mirror (Settings > Components > Update address) must serve `catalog.json.gz.sig` beside the database.
 
 ### Check
 

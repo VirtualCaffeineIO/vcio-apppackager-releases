@@ -1,0 +1,139 @@
+# Changelog
+
+## 1.6.4
+
+See what's new before updating.
+
+- **What's new first.** When a new version is out, **See what's new** (on Home or in Settings) lists what changed in every version since yours, read from the public changelog. Nothing downloads until you choose **Update now**.
+- **Later** or **Skip this version.** Skipping hides the notice for that version; a newer one shows again.
+- Every release now carries its `CHANGELOG.md`, and publishing a release fails when the changelog doesn't list its version.
+
+## 1.6.3
+
+Help where you need it.
+
+- **Help bubbles on every screen.** A **?** beside the fields of every editor step, the catalog, Home, the package library, In Intune, the batch window, Settings, the connection window and the Microsoft 365 page. Each says what the field does, the safe choice and what goes wrong when it's wrong, and links to its own section of the user guide.
+- **A complete user guide.** Every editor step and field, every part of the publish dialog and every Settings section has its own heading, with current screenshots, including the assignments editor, updating an app, approving app groups as an administrator and the help bubbles.
+- A test fails the build when a bubble has no text, no section in the guide, or a heading it points to is renamed, and when a picture the guide shows is missing.
+
+## 1.6.2
+
+Clearer publishing.
+
+- **Update keeps your choices.** Choosing Update in the publish dialog shows the app's assignments, marked *in Intune now*. What you add goes on top of them when you publish, and Remove takes one off. Before, the dialog's assignments were skipped on an update.
+- **Clear outcome.** The card after publishing names the app that was updated (its version before and the date it was created) and lists the assignments added or removed. A new app without assignments says so.
+- **Second app with the same name.** Creating it asks first, in plain words.
+- **Near-twin groups.** Check names spots a group that differs only in spaces, dashes or case (`App - 7-Zip - Required` for `App-7-Zip-Required`) and offers to use it.
+- **Help bubbles.** A **?** next to the confusing labels of the publish dialog, App groups settings and the certificate setup explains them, with a link to the guide.
+
+## 1.6.1
+
+- Certificate connection: when app groups need `Group.ReadWrite.All`, **Approve as admin** in the publish dialog adds and grants it with one administrator sign-in. No steps in Entra.
+- **Check again** picks up a permission added in Entra right away. Before, it could take up to an hour, until the saved token expired.
+- The certificate setup has a box, unticked by default, to grant `Group.ReadWrite.All` right away for app groups.
+- Running the setup again keeps a registration that has `Group.ReadWrite.All`.
+
+## 1.6.0
+
+Assignments in the publish dialog.
+
+- **Assignments** sit right under "If an app with this name already exists". For each intent (Required, Available, Uninstall) add any mix of All users, All devices, groups found by search, new app groups and excluded groups.
+- **Add app groups** adds the three app groups in one click; **New app group** adds one to a single intent. They're created or reused when the app is published.
+- What Intune refuses (a target on two intents, a group included and excluded) is caught before publishing. A warning shows when users and devices are both targeted with excluded groups.
+- Certificate connection: the dialog checks that the registration has the application permission `Group.ReadWrite.All` before publishing app groups, and links the API permissions page when it doesn't.
+
+## 1.5.0
+
+In Intune and app groups.
+
+- **In Intune** is a page of its own in the top bar (Ctrl+5), with the tenant name. The actions of an app are at the top of its details, with **Edit** to reopen its package when it's on this computer.
+- **App groups**: publishing a new app can create one security group per intent (`App-{Name}-Required`, `-Available`, `-Uninstall`), editable before publishing and reused when they exist, and assigns each with its intent. Mixed user and device groups get a warning. Settings per tenant in *Settings > Intune*. Needs `Group.ReadWrite.All`, asked for only when you use app groups (approve in the browser, or an admin approves it once with the link the dialog gives). Connect to Intune never asks for it.
+- After an update, Home shows once what version you're on, with a link to what's new. *Settings > About* has the link too.
+
+## 1.4.2
+
+Supply chain.
+
+- The application database is signed every day with VirtualCaffeine's key, kept in Azure Key Vault where it can't be copied out. AppPackager reads no database without that signature, whether downloaded, imported or already saved on this computer. The first start after updating downloads the database again. For an offline import, keep `catalog.json.gz.sig` in the same folder as `catalog.json.gz`.
+- IntuneWinAppUtil is version 1.8.7 exactly, as Microsoft published it: the file must match its SHA-256 as well as Microsoft's signature. Another saved copy is downloaded again.
+- Releases: tests run without any secret, and signing and publishing run in separate jobs that only `main` can reach. Workflow actions are pinned to commits, the signing module to a version and NuGet packages to lock files. A release is never signed after publishing any more.
+
+## 1.4.1
+
+Security and fixes.
+
+- Connecting to Intune: setup uses an existing registration again only when it's the one saved on this computer, or one an earlier setup made that you confirm after seeing its owners and certificates. A registration with a client secret, web redirects, another tool's certificate or other permissions is never used. The registration no longer allows device-code sign-in (run setup once to apply it; no new consent is needed). The consent link names the two permissions. Renewing or disconnecting a certificate removes its key from the registration.
+- Sign-in only accepts the browser answer of its own request, and `VCIO_LOGIN_URL` / `VCIO_GRAPH_URL` accept Microsoft cloud hosts over https only. `Publish-ToIntune.ps1 -DeviceCode` is gone.
+- Packages: a test or publication only starts when the package folder holds exactly what your build wrote. Copied or edited packages are built again.
+- PSAppDeployToolkit: the template zip of a known release must be the published file, every program, library and module file must be signed, and the installed copy is checked file by file before each build.
+- Application database: installers need an https link and a full SHA256, an older database never replaces a newer one, and AppPackager remembers who signs each app's installers. A later version that's unsigned or signed by someone else needs your OK in the editor, and a batch builds it without publishing it. Risky switches (network paths, addresses, transforms, patches) are flagged.
+- Updates install only when signed by Virtual Caffeine IO LLC with the product name VCIO AppPackager. Only text files beside the executable are refreshed.
+- Portable mode needs `--portable` once per copy; a data folder that came with a download is ignored.
+- Exports to CSV and the clipboard can no longer start a formula in Excel.
+- Fixes: a takeover can't be published without its confirmation; *Supersede* with no earlier version stops instead of updating; the drift fingerprint is written to Intune before it's saved here; saving assignments no longer takes in property changes nobody kept; a publication finished while another package is open still records its baseline; *Keep* without the detail keeps only what the package never sets; a batch whose drift check fails twice isn't published; requirement rules in Intune's combined list are read correctly.
+- The daily database build downloads winget-pkgs as an authenticated client, retries refusals, and opens an issue when it fails.
+
+## 1.4.0
+
+Drift tracking.
+
+- AppPackager records what it set on every app it writes (settings, content version, assignments), on this computer and as a `VCIO state` line in the app's notes, so any computer can tell when the app was changed in Intune since.
+- **In Intune** flags apps changed since AppPackager set them, lists each change (what AppPackager set, what Intune has now), and adds a **Changed in Intune** filter. **Keep Intune's changes** accepts them; **Start tracking** records apps published before 1.4.0.
+- Every update, takeover and assignment change reads the app again first. If it was changed in Intune: keep those changes, overwrite them (confirmed and logged in the drift history), or cancel. A batch keeps them and says so.
+
+## 1.3.5
+
+- **Take over** a basic app made outside AppPackager: the package of that application is published into the existing Intune app after a comparison of what changes and an explicit confirmation. Assignments, icon and history stay; the app's previous notes are kept.
+- **Supersede** an app made elsewhere (the only choice for a customised one): a new app that uninstalls it first, for a pilot group, leaving the old app unchanged.
+- **Assignments...**: view, add and remove the assignments of any app in Intune. Kept assignments are written back unchanged (filters, deadlines, notifications), and saving stops if someone changed them in Intune meanwhile.
+- Hand-made MSI apps are also matched by their upgrade code, so an older version still finds its application in the database.
+
+## 1.3.0
+
+- **In Intune**, a new view on the Packages page: every Win32 app of the tenant next to the application database, with newer versions first. Each app shows how it was matched (published with AppPackager, same MSI as a database installer, name match, updates itself, or not in the database).
+- Apps made outside AppPackager are classified as a basic vendor install or customised, with the reasons listed: install scripts, wrappers, MSI transforms or properties, configuration files, detection scripts, requirement rules, dependencies, extra return codes.
+- Apps published with AppPackager that have a newer version can be updated from the view: through the package on this computer (customisations kept), or a batch build from the database when the package is elsewhere.
+
+## 1.2.2
+
+- A downloaded copy opened while the installed one is running now opens on its own instead of switching to the installed window, so it can offer the update.
+- An install of 1.1.0 or earlier (`VCIO.AppPackager.exe`) is recognised: the downloaded copy offers to update it, closes it first when it is open, and replaces it.
+
+## 1.2.1
+
+- The minimize, maximize and close buttons stay on screen when the app opens maximized, at any display scale.
+- A downloaded copy now offers to install itself, to update the installed copy when it is newer, or to open the installed copy. Run without installing, it uses the same settings and Intune connection as the installed copy instead of starting empty. Portable mode is chosen with `--portable` (folders that already run portable stay portable).
+
+## 1.2.0
+
+Microsoft 365 Apps.
+
+- New Microsoft 365 page: build Microsoft 365 Apps as a Win32 app with the Office Deployment Tool. Four package types: the Apps suite, Visio, Project and language packs.
+- The suite takes the product (enterprise or business), Monthly Enterprise or Current Channel, 64 or 32-bit, languages or the languages of Windows, apps to leave out, removal of MSI Office and of consumer Office preinstalled by the vendor, and shared computer activation.
+- Visio, Project and language packs install at the version, channel and languages of the installed suite, and their uninstall removes only themselves.
+- The install XML, uninstall XML and detection script are shown as they are edited, with checks for values the Office Deployment Tool rejects. Existing configurations (from config.office.com, for example) can be imported, with a list of what was not carried over.
+- The Office Deployment Tool is downloaded from the Microsoft Download Center, used only with a valid Microsoft signature, and refreshed when Microsoft publishes a new one.
+- Microsoft 365 packages appear in the package library and publish with the same dialog as other apps.
+- The executable is now `VCIOAppPackager.exe`. Check for updates in 1.1.0 and earlier cannot install this version: download it once from the releases page and run it (or `--install` over the installed copy, which removes the old `VCIO.AppPackager.exe`). Updates work again from this version on.
+
+## 1.1.0
+
+Groups in the publication, and a new look.
+
+- Search Entra ID groups by name in the publish dialog and the batch window: type part of a name, pick from the results (name, description, assigned or dynamic), pick a group used before, or paste an object ID.
+- Assign to several groups at once, and exclude groups. Exclusions work with a group, all users or all devices, and use the same intent as the assignment. `Publish-ToIntune.ps1` takes `-GroupId id1,id2` and `-ExcludeGroupId`.
+- `--group` and the new `--exclude-group` on the command line accept names as well as object IDs, repeated or separated by commas. A name that matches no group, or several, stops before anything runs.
+- Assignment views show group names instead of object IDs where the permission allows.
+- New interface: graphite and blue, a top bar with the page tabs, search and Intune state, and tables for the catalog and the package library.
+- New permission: delegated `Group.ReadBasic.All` (and the same application permission in certificate mode), added by the connection setup and both Cloud Shell scripts. Connections set up with 1.0.0 keep working; the group search asks for a one-time admin consent and falls back to object IDs until it is granted.
+
+## 1.0.0
+
+First release.
+
+- Package Win32 apps for Intune from the winget catalog, the Microsoft Store, or your own MSI or EXE, as PSAppDeployToolkit 4 packages with detection scripts and the `.intunewin`.
+- Test on the local machine or in Windows Sandbox, publish to Intune with an account or an app certificate, follow install status, and package many apps in one batch.
+- The Entra app registration created in each tenant is named `VCIO AppPackager`. Generated packages write their mark under `HKLM\SOFTWARE\VirtualCaffeine\AppPackager\Apps`.
+- User data lives in `%LOCALAPPDATA%\VirtualCaffeine\AppPackager`, or `AppPackager-Data` next to the executable in portable mode. Environment variables use the `VCIO_` prefix.
+- Releases, the daily application database and the public documentation are in `VirtualCaffeineIO/vcio-apppackager-releases`. Updates are accepted only when signed by Virtual Caffeine IO LLC.
+- Proprietary licence (see `LICENSE`), free to use.

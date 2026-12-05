@@ -137,7 +137,7 @@ When Intune already has an earlier version:
 | Result | The existing app gets new content and settings immediately | A second app, linked to the earlier one |
 | Which devices move | Every device the app is assigned to, at its next check-in | Only devices the new app is assigned to |
 | Rollback | Publish the earlier package again | Unassign the new app; the old one is still there |
-| Assignments | Unchanged | Whatever you chose while publishing, or none |
+| Assignments | Kept, plus what you add in the publish dialog (and minus what you remove there) | Whatever you chose while publishing, or none |
 
 Supersedence follows Intune's rules ([Microsoft Learn](https://learn.microsoft.com/intune/app-management/deployment/configure-win32-supersedence)):
 
@@ -149,7 +149,7 @@ Supersedence follows Intune's rules ([Microsoft Learn](https://learn.microsoft.c
 
 When the same version is already in Intune there's nothing to supersede: the script stops and publishes nothing (update that app instead, after the check for changes made in Intune).
 
-The publish dialog lists apps with this name and, through the package mark, apps of the same product under another name. Each has *Update*, and the newest earlier version has *New app that supersedes*. The batch window and `--if-exists Supersede` supersede the newest app with the same name. If Intune refuses the link, add it in the admin center under the new app's *Properties > Supersedence*.
+The publish dialog lists apps with this name and, through the package mark, apps of the same product under another name. Each has *Update*, and the newest earlier version has *New app that supersedes*. Choosing *Update* shows that app's assignments in the editor, marked *in Intune now*. Whatever you add goes on top of them, and **Remove** takes one off the app. AppPackager reads the assignments again right after publishing and writes the whole list back, because Intune's assign action replaces every assignment of the app. Rows it keeps are written exactly as they were read (filters, deadlines, notifications). Assignments that come from a policy set are shown but not changed: edit those in Intune. Creating a second app with the same name asks for confirmation first. The batch window and `--if-exists Supersede` supersede the newest app with the same name. If Intune refuses the link, add it in the admin center under the new app's *Properties > Supersedence*.
 
 ## Status in Intune
 

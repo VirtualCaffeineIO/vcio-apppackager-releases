@@ -516,7 +516,20 @@ Version, executable signature, author and licenses.
 
 ## Keeping AppPackager current
 
-AppPackager checks for a new version at start (at most once a day) and every few hours while it's open, and posts a notice on Home. **Settings > General > Check now** checks immediately. When there's a new version it downloads it, verifies it against the release's `SHA256SUMS.txt`, and restarts into it. Packages, settings, the database and tools are kept.
+AppPackager checks for a new version at start (at most once a day) and every few hours while it's open, and posts a notice on Home. **Settings > General > Check now** checks immediately.
+
+### What's new before updating
+
+A new version shows what changed first: **See what's new** (on Home, or in *Settings > General*) opens the list of changes of every version between yours and the newest, read from the public `CHANGELOG.md` that each release carries. Nothing is downloaded yet.
+
+![What's new in a new version](screenshots/en/whats-new.png)
+
+- **Update now** downloads it, verifies it against the release's `SHA256SUMS.txt`, and restarts into it. Packages, settings, the database and tools are kept.
+- **Later** closes the window; the notice stays on Home.
+- **Skip this version** removes the notice for that version. Settings still offers it, and a newer version shows again.
+- **Release page** opens the release on GitHub.
+
+A copy in a folder it can't write (Program Files, a share) opens the release page to download instead.
 
 The check reads the release files on github.com rather than the GitHub API, so the 60-requests-an-hour API limit shared by everyone behind one office IP doesn't block it. A release published in the last minute or two may not be visible yet; check again shortly.
 

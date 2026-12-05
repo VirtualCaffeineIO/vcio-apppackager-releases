@@ -36,7 +36,7 @@ Home starts with the two ways in, **Search the catalog** and **Package an instal
 
 ![The editor in the dark theme](screenshots/en/application-dark.png)
 
-Keyboard: **Ctrl+1** to **Ctrl+6** switch pages, **Ctrl+K** jumps to the search, **Ctrl+N** starts a package, **Ctrl+O** opens a project, **Ctrl+S** and **Ctrl+Shift+S** save, **F5** builds.
+Keyboard: **Ctrl+1** to **Ctrl+6** switch pages, **Ctrl+K** jumps to the search (on a narrow window, which has no search box in the top bar, it opens the catalog search), **Ctrl+N** starts a package, **Ctrl+O** opens a project, **Ctrl+S** and **Ctrl+Shift+S** save, **F5** builds.
 
 ## Walkthrough: 7-Zip for Contoso
 
@@ -305,6 +305,29 @@ If something fails, the window explains the likely cause and the fix: role not a
 
 ![A failed connection explained](screenshots/en/connect-failed.png)
 
+### Tenants
+
+AppPackager can publish to several tenants: your own and each customer's. Each tenant keeps its own connection (account or certificate), its own certificate, its App groups settings, its saved groups and a colour. Switching signs nobody out.
+
+**Which tenant am I on?** The top bar shows the tenant in use by its name, with its colour beside it, on every page. The publish dialog repeats it (*Tenant: Contoso*), and so do the batch confirmation and the In Intune page. When a package was last published to another tenant of this computer, publishing asks before it goes to this one.
+
+![The tenants menu of the top bar](screenshots/en/tenant-menu.png)
+
+**Switch or add a tenant.** Click the tenant box in the top bar: every tenant is listed with its domain and status, a tick on the one in use. Pick one to switch. **Add tenant...** runs the [connection setup](#connecting) for a new tenant: an administrator of that tenant signs in once. The tenant you were on stays as it is, and if the setup is cancelled you're back on it.
+
+**Settings > Microsoft Intune** lists the tenants at the top: name, domain, connection (account or app certificate) and status, which is one of:
+
+- connected, with the certificate's end date;
+- signed in, or sign-in needed;
+- certificate expires in N days, expired, or missing on this computer;
+- a connection problem, explained in the card below.
+
+**Switch**, **Rename** (the name shown everywhere; the domain stays) and **Remove** are on each row, and the colour dot changes the colour. **Remove** deletes that tenant's session, its certificate and that key in Entra ID, and the registration saved here, then the tenant used before it becomes the one in use. Packages stay where they are.
+
+![Settings, the tenants of this computer](screenshots/en/intune.png)
+
+A computer that was connected before 1.6.5 keeps its connection as its first tenant.
+
 ### Publishing
 
 ![The publish dialog](screenshots/en/publish.png)
@@ -537,7 +560,7 @@ The check reads the release files on github.com rather than the GitHub API, so t
 
 ```powershell
 VCIOAppPackager.exe --build <project.json|installer> [--out <folder>] [--native]
-VCIOAppPackager.exe --batch <id1,id2,...|@kit.vciobatch.json> [--mode Silent|Notify] [--company <name>] [--existing RemoveAll|KeepNewer|InstallOver] [--reinstall] [--out <folder>]
+VCIOAppPackager.exe --batch <id1,id2,...|@kit.vciobatch.json> [--tenant <name|domain|tenant ID>] [--mode Silent|Notify] [--company <name>] [--existing RemoveAll|KeepNewer|InstallOver] [--reinstall] [--out <folder>]
                      [--publish [--if-exists Update|Supersede|CreateNew|Fail [--supersedence Update|Replace]]
                                 [--assign none|available|required] [--assign-to AllUsers|AllDevices|Group] [--group <names or ids>] [--exclude-group <names or ids>]]
 VCIOAppPackager.exe --sandbox <package folder>
@@ -546,7 +569,7 @@ VCIOAppPackager.exe --install [--desktop-shortcut] [--quiet] | --uninstall [--pu
 VCIOAppPackager.exe --version | --help
 ```
 
-`--batch` takes winget IDs and Microsoft Store product IDs. `--existing RemoveAll` removes any installed version; `--reinstall` reinstalls where the app is already present. `--publish` uses this computer's connection, so the certificate connection is the one to use for scheduled runs. `--if-exists Supersede` publishes each new version as a new app superseding the old one. `--group` and `--exclude-group` accept group names or object IDs, repeated or comma-separated. A name that matches no group, or more than one, stops the run before anything is built.
+`--batch` takes winget IDs and Microsoft Store product IDs. `--existing RemoveAll` removes any installed version; `--reinstall` reinstalls where the app is already present. `--publish` uses this computer's connection, so the certificate connection is the one to use for scheduled runs. `--tenant` picks the tenant for this run by its name, domain or tenant ID (`--tenant Contoso`); the tenant in use is back when the run ends. An unknown name stops the run and lists the tenants. `--if-exists Supersede` publishes each new version as a new app superseding the old one. `--group` and `--exclude-group` accept group names or object IDs, repeated or comma-separated. A name that matches no group, or more than one, stops the run before anything is built.
 
 ## When something goes wrong
 

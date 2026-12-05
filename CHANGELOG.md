@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.6.5
+
+Tenants.
+
+- **Several tenants.** Add tenant (top bar or Settings) connects another tenant; each keeps its own connection, certificate, App groups settings, saved groups and colour. Switching signs nobody out.
+- **Always know where publishing goes.** The top bar shows the tenant in use by name and colour on every page; the publish dialog, the batch confirmation and In Intune name it too. A package last published to another tenant asks before it goes to this one.
+- **Settings > Tenants** shows each tenant's connection and status (signed in, sign-in needed, certificate end date or expiry) with Switch, Rename, Remove and its colour.
+- **Command line:** `--tenant <name, domain or tenant ID>` publishes a batch to that tenant and puts the one in use back afterwards.
+- A computer connected before 1.6.5 keeps its connection as its first tenant.
+
 ## 1.6.4
 
 See what's new before updating.

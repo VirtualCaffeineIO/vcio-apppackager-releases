@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.6.8
+
+Verified, part 1: fixes from the full review.
+
+- **Catalog updates again.** Releases of the public repository are now immutable, so each catalog build is a release of its own and a small file names the current one. Copies before 1.6.8 keep the catalog of 6 Dec 2026 until they update.
+- **Withdrawn curated data is gone at once.** A catalog built with the curated data now decides alone: an entry or a field removed there no longer comes back from the copy inside the app until you update.
+- **Only tested toolkit versions.** AppPackager installs only the PSAppDeployToolkit versions it has pinned (4.1.5 to 4.1.8). A newer toolkit comes with an AppPackager update that has tested it.
+- **Exact toolkit signer.** Every toolkit file must be signed by Patch My PC, LLC, compared exactly, not by part of a name.
+- **New groups and assignments.** When a publish creates app groups, AppPackager waits and tries the assignments again (5 to 40 seconds) if Intune does not see the new groups yet.
+- **Real packages in the build.** A new workflow builds 7-Zip and Notepad++ with the real toolkit and installs, detects and uninstalls them on a clean Windows runner.
+
 ## 1.6.7
 
 Release channels.

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.6.10
+
+- **What changed, as written.** Words in *italics* in the update window and the list of builds no longer show their asterisks.
+- **Shorter build cards.** Check now shows only what changed in each build, without the download notes every release repeats.
+
 ## 1.6.9
 
 Verified, part 2.

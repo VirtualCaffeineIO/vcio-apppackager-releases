@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.6.6
+
+Safety. No new features: packages remove less, and releases reach a few people first.
+
+- **Install over by default.** New packages no longer uninstall what is on the device before installing; the installer runs over it, which is how most setups upgrade and keeps data, settings and enrollment. Removing first is still there, and the build asks you to confirm it. **1.6.6 turns the company default to Install over once**: if you want removal back, set it again in *Settings > Defaults*.
+- **Protected apps.** Databases, VPN clients, remote access tools, agents and shared runtimes that the catalog protects can't be removed first at all.
+- **Other products are left alone.** A package no longer uninstalls, keeps or detects another product whose name looks the same (VS Code Insiders for VS Code, Firefox ESR for Firefox, 7-Zip ZS for 7-Zip, Zoom Rooms for Zoom). Each package carries a **Leave alone** list and the **publisher** of the app; catalog apps fill both in. A newer version of another product no longer makes a package report success without installing.
+- **What happens, in one sentence.** The Existing copies step starts with what the package will remove, keep and install on each device. The warning about names that match other apps stands out more and is repeated when you build.
+- **Curated data checked before it ships.** 175 curated apps were checked against the catalog: broad names were narrowed, and programs other software shares (python, java, node, dotnet, firefox for Tor Browser, mysqld) are no longer closed. Notes say when a switch accepts a license for you (Adobe Reader) or when an app needs a paid license (Oracle Java and other commercial apps). The catalog build now fails instead of publishing data that breaks these rules.
+- **Beta first.** New versions are published as a beta and reach everyone a couple of days later; curated catalog changes too. *Settings > General > Get early versions (beta)* gets them first.
+- **Tenants.** A publish in its own PowerShell window writes nothing more if you switch tenant meanwhile. `--tenant` on the command line is never saved, even when the run is stopped.
+- **First publish.** The publish dialog says once that devices which already have the app reinstall it, and why.
+- **Report a problem, request an app.** Links on the catalog card, in the editor and in *Settings > About* open the public issue forms, filled in. And a **Buy me a coffee** link, never more than that.
+- The publish script in its own window now confirms with Y only.
+
+Rebuild packages of these apps to get the safer names, processes and notes: 7-Zip, 1Password, Bitwarden, Blender, Brave, CPU-Z, CrystalDiskInfo, DBeaver, Discord, Dropbox, Everything, Figma, Firefox, Git, GIMP, Google Cloud SDK, HandBrake, IrfanView, Java (Temurin and Oracle), Krita, LibreOffice, MariaDB, MongoDB Compass, Nextcloud, Node.js, Notion, Obsidian, Postman, Power BI Desktop, PowerToys, PuTTY, Python, Remote Desktop Manager, Slack, SQL Server Management Studio, Sublime Text, Tailscale, Telegram, Thunderbird, Tor Browser, VirtualBox, Visual Studio Code, Webex, Zoom, .NET SDK. Packages already in Intune keep the script they were built with.
+
 ## 1.6.5
 
 Tenants.

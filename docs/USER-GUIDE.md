@@ -181,11 +181,17 @@ Files that travel with the package: licences, settings, fonts. They go to `Suppo
 
 #### Versions already installed
 
+The box at the top of the step says in one sentence what the package does on each device: what it uninstalls, what it keeps and what it installs.
+
 What the package does with versions already on the device:
 
-- remove every installed version (older, same or newer) and install this one, a clean reinstall. Shared runtimes (Visual C++, .NET, WebView2, Edge) are never removed. Apps the database flags as risky to remove, such as self-updating browsers or Adobe Acrobat 64-bit (whose name matches Acrobat Pro), are removed anyway with a note in the log;
-- remove older versions and the same version but keep a newer one (the default, so a self-updated app is never downgraded);
-- leave everything and install over it.
+- install over what is there (the default). Most setups upgrade in place this way and keep the app's data, settings and enrollment. A newer version already there is kept, so a self-updated app is never downgraded;
+- remove older versions and the same version first, but keep a newer one;
+- remove every installed version first (older, same or newer), a clean reinstall.
+
+Removing first can lose data or settings the app keeps outside the user profile, so the build asks you to confirm it. Apps the catalog protects (databases such as MariaDB, VPN clients, remote access tools and agents, shared runtimes such as Visual C++, .NET and WebView2) can't be removed first at all. Apps the catalog advises not to remove, such as self-updating browsers, are removed anyway when you choose a removal, with a note in the log.
+
+Before 1.6.6 the default was to remove older versions first. 1.6.6 changes the company default to install over once; set it again in Settings if you want it back.
 
 #### If the removal fails
 
@@ -198,6 +204,14 @@ What the package does with versions already on the device:
 #### Program name in Installed apps
 
 The name as it appears in *Settings > Apps > Installed apps*, with `*` as a wildcard (`7-Zip*` finds `7-Zip 24.08 (x64)` and `7-Zip 26.06 (x64)`). Removal and detection both look for it, so a name that's too broad can remove the wrong program. **Show matches on this PC** lists what it matches here.
+
+#### Leave alone and publisher
+
+A wildcard name often catches more than the app: `Microsoft Visual Studio Code*` also matches VS Code Insiders, and `7-Zip*` matches 7-Zip ZS. **Leave alone** lists names the package never uninstalls, never keeps in place of this app and never counts for the detection, separated by semicolons (`*Insiders*; Microsoft Visual Studio Code CLI*`). For catalog apps it's filled in for you: the curated list plus every other catalog app the name would match.
+
+**Publisher of the installed copies** is a second check. A program found by name with another publisher is left alone and the log says so; one that registered no publisher still counts. Catalog apps and MSI installers fill it in. Leave it empty if the vendor changes its publisher name between versions.
+
+The yellow warning under the name lists catalog apps the name still matches. It's repeated on the build step, and the build asks before it goes ahead.
 
 #### Uninstall switches
 
@@ -345,6 +359,12 @@ The **?** beside a label explains it, as everywhere in AppPackager.
 #### Same product, different name
 
 The package mark is written into the Intune app's notes, so an app of the same product under another name appears in the list too. Creating a second one asks for confirmation, because two apps of one product assigned to the same devices fight over Windows Installer and one satisfies the other's detection.
+
+#### First publish of a package
+
+The first time a package is published, a blue note says that devices which already have the app, installed some other way, install it once more. The detection looks for [the package mark](#the-package-mark), which only this package writes, so Intune runs the package there; that is how the package takes those copies over. To accept those copies as they are, turn off the package mark on the Detection step before you build.
+
+If you switch tenant while a publish runs in its own PowerShell window, AppPackager writes no app groups, assignments or drift record when it finishes, and says so: switch back and set them in **In Intune**.
 
 #### Assignments
 
@@ -533,9 +553,19 @@ The application database and its update address, how often it's checked, re-down
 
 ### About
 
-Version, executable signature, author and licenses.
+Version, executable signature, author and licenses. **Report a problem** and **Request an app** open the public issue forms with your AppPackager version and catalog date filled in, and **Buy me a coffee** is there if AppPackager saves you time. It stays free either way.
 
 ![About section](screenshots/en/about.png)
+
+## Reporting a problem or requesting an app
+
+Problems and requests go to the public issue forms of the releases repository on GitHub:
+
+- **Report a problem with this app**, on the app's card in the catalog and under the build result in the editor, fills in the app, its winget ID, version and installer type, and your AppPackager version and catalog date.
+- **Request an app** appears beside the results when a catalog search finds nothing, or nothing with curated data. One issue per app: add a thumbs-up to an existing request instead of a new one, since requests with the most votes are done first.
+- **Report a problem** in *Settings > About* is for the app itself.
+
+Issues are public and need a GitHub account. Clean logs of tenant, user and device names before you paste them. Security problems go privately, see `SECURITY.md`.
 
 ## Keeping AppPackager current
 
@@ -556,6 +586,12 @@ A copy in a folder it can't write (Program Files, a share) opens the release pag
 
 The check reads the release files on github.com rather than the GitHub API, so the 60-requests-an-hour API limit shared by everyone behind one office IP doesn't block it. A release published in the last minute or two may not be visible yet; check again shortly.
 
+### Early versions
+
+New versions reach a small group first. A release starts as a beta (a GitHub pre-release); after it has run for a couple of days on real tenants, it's promoted and everyone gets it. Changes to the curated catalog data (name patterns, processes, notes) follow the same path: the beta catalog has them at once, the normal catalog two days later.
+
+**Settings > General > Get early versions (beta)** turns this on for your copy. Leave it off on the PC you use for customers until you've tried a beta. Turning it off keeps the version you have and goes back to normal releases at the next newer one. A company catalog address of your own is never replaced by the beta catalog.
+
 ## Command line
 
 ```powershell
@@ -569,7 +605,7 @@ VCIOAppPackager.exe --install [--desktop-shortcut] [--quiet] | --uninstall [--pu
 VCIOAppPackager.exe --version | --help
 ```
 
-`--batch` takes winget IDs and Microsoft Store product IDs. `--existing RemoveAll` removes any installed version; `--reinstall` reinstalls where the app is already present. `--publish` uses this computer's connection, so the certificate connection is the one to use for scheduled runs. `--tenant` picks the tenant for this run by its name, domain or tenant ID (`--tenant Contoso`); the tenant in use is back when the run ends. An unknown name stops the run and lists the tenants. `--if-exists Supersede` publishes each new version as a new app superseding the old one. `--group` and `--exclude-group` accept group names or object IDs, repeated or comma-separated. A name that matches no group, or more than one, stops the run before anything is built.
+`--batch` takes winget IDs and Microsoft Store product IDs. `--existing RemoveAll` removes any installed version; `--reinstall` reinstalls where the app is already present. `--publish` uses this computer's connection, so the certificate connection is the one to use for scheduled runs. `--tenant` picks the tenant for this run by its name, domain or tenant ID (`--tenant Contoso`). It applies to that run only and is never saved, so a run that is stopped halfway, or two runs for two tenants at once, never leave the app in the wrong tenant. An unknown name stops the run and lists the tenants. `--if-exists Supersede` publishes each new version as a new app superseding the old one. `--group` and `--exclude-group` accept group names or object IDs, repeated or comma-separated. A name that matches no group, or more than one, stops the run before anything is built.
 
 ## When something goes wrong
 

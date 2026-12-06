@@ -1,0 +1,37 @@
+name: Request an app
+description: Ask for an app to be curated (tested name, switches and processes) in the catalog.
+title: "[Request] "
+labels: [ "app request" ]
+body:
+  - type: markdown
+    attributes:
+      value: "One issue per app. If the app is already requested, add a thumbs-up to that issue instead: requests with the most votes are done first. Issues here are public."
+  - type: input
+    id: app-name
+    attributes:
+      label: App name
+      placeholder: "Notepad++"
+    validations:
+      required: true
+  - type: input
+    id: vendor
+    attributes:
+      label: Vendor download page
+      placeholder: "https://notepad-plus-plus.org/downloads/"
+    validations:
+      required: true
+  - type: input
+    id: winget-id
+    attributes:
+      label: winget ID, if you know it
+      placeholder: "Notepad++.Notepad++"
+  - type: input
+    id: devices
+    attributes:
+      label: Roughly how many devices would get it
+      placeholder: "40 devices in 3 tenants"
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything we should know
+      description: "Settings it needs, a license key, an add-in that must survive updates."

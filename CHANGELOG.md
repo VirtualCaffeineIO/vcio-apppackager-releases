@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.6.9
+
+Verified, part 2.
+
+- **How far an app was checked.** Every catalog app and the installer step of the editor carry a badge: **Verified 26.00 on** a date (a version passed a test and the result was approved by hand), **Tested, out of date** (older than six months or two major versions), **Curated, not tested**, or **From winget, not tested by us**. Hover over it for where and by whom it was tested.
+- **Share the result.** A passing Windows Sandbox install now records the name the app registered, its publisher and the programs in its folder. *Share the result* shows them, saves them in the `curation-proposals` folder and can open a public issue filled in with them. Nothing in the catalog changes until it has been reviewed and approved.
+
 ## 1.6.8
 
 Verified, part 1: fixes from the full review.

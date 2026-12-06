@@ -52,6 +52,17 @@ The filters narrow it to curated apps, MSI or EXE. **Supported only** (on by def
 
 Selecting 7-Zip shows every installer winget knows about, with architecture, type, scope, language and the silent switches AppPackager will use, plus the license, dependencies and the curated notes. About 175 enterprise apps carry curated data: the processes to close, the name they register in *Installed apps*, silent install and uninstall switches. Click the winget ID to copy it.
 
+#### Verified, curated or from winget
+
+A badge on every catalog app, and on the installer step of the editor, says how far its data was checked:
+
+- **Verified 26.00 on Dec 10, 2026**: that version passed a test (Windows Sandbox, the lab, or a real device) and the result was approved by hand. Hover over it for where and by whom.
+- **Tested 26.00, out of date**: the test is more than six months old, or the app is two major versions further. Test it again before you trust it.
+- **Curated, not tested**: names, processes and switches were set by hand from the vendor's documentation, but nobody has installed this version with them.
+- **From winget, not tested by us**: only what the winget manifest says.
+
+Whatever the badge says, test a package in Sandbox and with a pilot group before it reaches customers.
+
 **Download and package** fetches the installer from the vendor's own URL, compares its SHA256 with the winget manifest, and opens the editor with everything it could fill in. **Add to batch** queues the app for [batch packaging](#many-apps-at-once) instead, and **Load kit** opens a saved `.vciobatch.json` selection.
 
 #### Microsoft Store apps
@@ -286,6 +297,10 @@ Three checks run before anything reaches a device:
 - **Test install** and **Test uninstall** run the package on this computer as administrator, with the real dialogs.
 
 After that, assign to a pilot group before anything broad.
+
+### Share the result
+
+When a Sandbox install passes, the test also records what it saw: the name the app registered in *Installed apps*, its publisher, and the programs in its folder. **Share the result** beside the result shows that, saves it in the `curation-proposals` folder of the data folder, and can open a public issue with the values filled in. It's only a proposal: nothing in the catalog or in your package changes. A person reviews it, edits the curated data by hand and the catalog checks run on it before the app can show **Verified**.
 
 ## Getting it into Intune
 

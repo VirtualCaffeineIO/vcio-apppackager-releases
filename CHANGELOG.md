@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.6.7
+
+Release channels.
+
+- **Stable, Beta and Nightly.** *Settings > General > Update channel* replaces *Get early versions*: on becomes Beta. Stable is the default and the only one Home suggests to everyone. Beta gets the next release a few days early. Nightly gets a signed build of the newest code each day it changes, with a four-part version (1.6.7.1). Beta and Nightly read the beta catalog.
+- **Check now lists all three.** The newest Stable, Beta and Nightly with date and what changed. Stable is recommended; a test build installs with *Install this build* after one question. Every build is checked the same way (hash, signature, product) and nobody downloads anything by hand.
+- **Go back to Stable.** From a beta or nightly, one button goes back. Settings, the tenant list and drift records are copied to a dated backup folder first; sign-ins and certificates stay.
+
 ## 1.6.6
 
 Safety. No new features: packages remove less, and releases reach a few people first.

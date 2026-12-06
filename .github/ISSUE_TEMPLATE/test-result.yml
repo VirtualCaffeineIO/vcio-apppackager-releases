@@ -1,0 +1,47 @@
+name: Share a test result
+description: A package passed the Windows Sandbox test in AppPackager. Send what it saw so the catalog entry can be checked and marked Verified.
+title: "[Tested] "
+labels: [ "test result" ]
+body:
+  - type: markdown
+    attributes:
+      value: "AppPackager filled this in from a passing Windows Sandbox test. Nothing changes in the catalog until it has been reviewed and approved by hand. Issues here are public: remove anything private before you submit."
+  - type: input
+    id: app-id
+    attributes:
+      label: App and winget ID
+      placeholder: "7-Zip (7zip.7zip)"
+    validations:
+      required: true
+  - type: input
+    id: tested
+    attributes:
+      label: Version tested, where and when
+      placeholder: "26.00 on Windows 11 24H2, machine, 2026-12-10"
+    validations:
+      required: true
+  - type: input
+    id: registered
+    attributes:
+      label: Name registered in Installed apps
+      placeholder: "7-Zip 26.00 (x64), Igor Pavlov"
+  - type: input
+    id: pattern
+    attributes:
+      label: Suggested name pattern
+      placeholder: "7-Zip*"
+  - type: input
+    id: processes
+    attributes:
+      label: Programs found in its folder
+      description: "Candidates only. Which ones a package may close is decided in the review."
+      placeholder: "7zFM, 7zG"
+  - type: input
+    id: apppackager
+    attributes:
+      label: AppPackager version
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything else you saw
+      description: "Dialogs, a restart, settings that should survive an update."

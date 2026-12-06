@@ -586,11 +586,25 @@ A copy in a folder it can't write (Program Files, a share) opens the release pag
 
 The check reads the release files on github.com rather than the GitHub API, so the 60-requests-an-hour API limit shared by everyone behind one office IP doesn't block it. A release published in the last minute or two may not be visible yet; check again shortly.
 
-### Early versions
+### Update channels
 
-New versions reach a small group first. A release starts as a beta (a GitHub pre-release); after it has run for a couple of days on real tenants, it's promoted and everyone gets it. Changes to the curated catalog data (name patterns, processes, notes) follow the same path: the beta catalog has them at once, the normal catalog two days later.
+AppPackager has three channels. Pick yours in **Settings > General > Update channel**.
 
-**Settings > General > Get early versions (beta)** turns this on for your copy. Leave it off on the PC you use for customers until you've tried a beta. Turning it off keeps the version you have and goes back to normal releases at the next newer one. A company catalog address of your own is never replaced by the beta catalog.
+- **Stable** (the default). The release everyone gets. Home and the update card only ever suggest Stable here.
+- **Beta**. The next release a few days early, after it has passed every test the build runs. Your copy is offered betas and reads the beta catalog, where curated changes (name patterns, processes, notes) arrive two days before everyone else.
+- **Nightly**. A build of the newest code, at most once a day and only when something changed. Same tests and signature as a release, but nobody has used it yet. Version numbers have four parts (for example 1.6.7.2). Nightlies are removed after 14 days.
+
+**Check now** always lists the newest Stable, Beta and Nightly, whatever your channel, with the date and what changed.
+
+![Available builds](screenshots/en/builds.png)
+
+- **Update to x.y.z** on the Stable card installs the recommended release.
+- **Install this build** on a Beta or Nightly card asks once, then installs it. A test build is for your own PC, not for customer work.
+- **Go back to Stable x.y.z** shows on the Stable card when you run a beta or nightly. Your settings, tenant list and drift records are copied to a dated folder under `backups` in the data folder first. Sign-ins and certificates stay as they are. The channel goes back to Stable.
+
+Every build installs the same way: the zip is checked against its `SHA256SUMS.txt`, the program must be signed by Virtual Caffeine IO LLC and name AppPackager, and the application restarts in it. You never download anything by hand. Without Go back to Stable, AppPackager never installs an older version.
+
+A company catalog address of your own is never replaced by the beta catalog.
 
 ## Command line
 

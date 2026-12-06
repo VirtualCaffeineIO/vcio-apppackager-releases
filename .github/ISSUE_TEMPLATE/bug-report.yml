@@ -1,0 +1,32 @@
+name: Bug in AppPackager
+description: Something in the app itself did not work as expected.
+title: "[Bug] "
+labels: [ "bug" ]
+body:
+  - type: markdown
+    attributes:
+      value: "Issues here are public. Remove tenant names, user names and anything else private from logs before you paste them. Security problems: see SECURITY.md and report them privately."
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: "1. Opened the catalog... 2. Picked the app... 3. Clicked Build..."
+  - type: input
+    id: version
+    attributes:
+      label: AppPackager version and Windows version
+      placeholder: "1.6.6, Windows 11 25H2, installed for my user"
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: "Application log (Settings > General > Logs) or the build.log of the package. Cleaned of private data."
+      render: text

@@ -629,15 +629,12 @@ VCIOAppPackager.exe --batch <id1,id2,...|@kit.vciobatch.json> [--tenant <name|do
                      [--publish [--if-exists Update|Supersede|CreateNew|Fail [--supersedence Update|Replace]]
                                 [--assign none|available|required] [--assign-to AllUsers|AllDevices|Group] [--group <names or ids>] [--exclude-group <names or ids>]]
 VCIOAppPackager.exe --sandbox <package folder>
-VCIOAppPackager.exe --export-lab-payload <package folder> --out <new folder> [--installer-sha256 <sha256>] [--recipe <ref> --recipe-sha256 <sha256>]
 VCIOAppPackager.exe --setup | --update-catalog [--force] | --update [--check]
 VCIOAppPackager.exe --install [--desktop-shortcut] [--quiet] | --uninstall [--purge] [--quiet]
 VCIOAppPackager.exe --version | --help
 ```
 
 `--batch` takes winget IDs and Microsoft Store product IDs. `--existing RemoveAll` removes any installed version; `--reinstall` reinstalls where the app is already present. `--publish` uses this computer's connection, so the certificate connection is the one to use for scheduled runs. `--tenant` picks the tenant for this run by its name, domain or tenant ID (`--tenant Contoso`). It applies to that run only and is never saved, so a run that is stopped halfway, or two runs for two tenants at once, never leave the app in the wrong tenant. An unknown name stops the run and lists the tenants. `--if-exists Supersede` publishes each new version as a new app superseding the old one. `--group` and `--exclude-group` accept group names or object IDs, repeated or comma-separated. A name that matches no group, or more than one, stops the run before anything is built.
-
-`--export-lab-payload` copies a package for the shared test lab: `Package/` exactly as built, the detection script, and two files that describe them (`files-manifest.json` and `handoff.json`, see [LAB-PAYLOAD.md](LAB-PAYLOAD.md)). Only a Silent package for the device that you built on this computer is exported. Exit code 3 means it was refused, and the line says why.
 
 ## When something goes wrong
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.6.11
+
+- **Export for the test lab.** `--export-lab-payload <package folder> --out <folder>` copies a Silent package built on this computer for the shared test lab, with a list of every file and its SHA-256 (`files-manifest.json`) and a description of the build, the commands, the return codes and the detection (`handoff.json`). A package changed after its build, built by someone else, that notifies, or that installs for the user is refused. Nothing in the package changes.
+
 ## 1.6.10
 
 - **What changed, as written.** Words in *italics* in the update window and the list of builds no longer show their asterisks.

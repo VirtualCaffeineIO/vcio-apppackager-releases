@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.6.13
+
+- **Reads lab evidence.** The app now understands approved lab results for one exact installer (catalog id, version, architecture, scope, SHA-256 and installer type). It expires them on time and drops them when later evidence fails. Nothing shows it yet and the catalog carries none: the badge "Installer verified in the lab" comes in a later beta, once the first results are approved.
+
 ## 1.6.12
 
 - **Exact key for detection and removal.** The catalog can now name the exact key an app registers under Installed apps (WinMerge registers `WinMerge_is1`). A package of such an app detects, removes and keeps only the entry with that key, on top of its name. Another program with a similar name is left alone. WinMerge is the first app with one. Projects without a key build exactly as before.

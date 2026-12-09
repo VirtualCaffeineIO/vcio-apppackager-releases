@@ -52,14 +52,15 @@ The filters narrow it to curated apps, MSI or EXE. **Supported only** (on by def
 
 Selecting 7-Zip shows every installer winget knows about, with architecture, type, scope, language and the silent switches AppPackager will use, plus the license, dependencies and the curated notes. About 175 enterprise apps carry curated data: the processes to close, the name they register in *Installed apps*, silent install and uninstall switches. Click the winget ID to copy it.
 
-#### Verified, curated or from winget
+#### Verified in the lab, curated or community
 
 A badge on every catalog app, and on the installer step of the editor, says how far its data was checked:
 
-- **Verified 26.00 on Dec 10, 2026**: that version passed a test (Windows Sandbox, the lab, or a real device) and the result was approved by hand. Hover over it for where and by whom.
+- **Installer verified in the lab**: this exact installer (version, architecture, scope, SHA-256 and type) installed, was detected, worked and uninstalled cleanly in the shared test lab, and the result was approved. It follows the installer you select: another architecture or scope of the same app shows its own badge. In the editor it shows only when the file's SHA-256 is the one that was tested. It lasts 30 days after the test, and goes away sooner when a newer version arrives or a later test fails. Hover over it for the date and who approved it. It covers the installer, not a package built from it.
+- **Verified 26.00 on Dec 10, 2026**: that version passed a test (Windows Sandbox or a real device) and the result was approved by hand. Hover over it for where and by whom.
 - **Tested 26.00, out of date**: the test is more than six months old, or the app is two major versions further. Test it again before you trust it.
-- **Curated, not tested**: names, processes and switches were set by hand from the vendor's documentation, but nobody has installed this version with them.
-- **From winget, not tested by us**: only what the winget manifest says.
+- **Curated**: names, processes and switches were set by hand from the vendor's documentation. No lab result is approved for this installer yet.
+- **Not verified: community listing**: only what the winget manifest says.
 
 Whatever the badge says, test a package in Sandbox and with a pilot group before it reaches customers.
 
@@ -625,7 +626,7 @@ A company catalog address of your own is never replaced by the beta catalog.
 
 ```powershell
 VCIOAppPackager.exe --build <project.json|installer> [--out <folder>] [--native]
-VCIOAppPackager.exe --batch <id1,id2,...|@kit.vciobatch.json> [--tenant <name|domain|tenant ID>] [--mode Silent|Notify] [--company <name>] [--existing RemoveAll|KeepNewer|InstallOver] [--reinstall] [--out <folder>]
+VCIOAppPackager.exe --batch <id1,id2,...|@kit.vciobatch.json> [--tenant <name|domain|tenant ID>] [--mode Silent|Notify] [--company <name>] [--existing RemoveAll|KeepNewer|InstallOver] [--reinstall] [--expect <version>/<arch>/<scope>/<type>/<sha256>] [--out <folder>]
                      [--publish [--if-exists Update|Supersede|CreateNew|Fail [--supersedence Update|Replace]]
                                 [--assign none|available|required] [--assign-to AllUsers|AllDevices|Group] [--group <names or ids>] [--exclude-group <names or ids>]]
 VCIOAppPackager.exe --sandbox <package folder>
@@ -634,7 +635,7 @@ VCIOAppPackager.exe --install [--desktop-shortcut] [--quiet] | --uninstall [--pu
 VCIOAppPackager.exe --version | --help
 ```
 
-`--batch` takes winget IDs and Microsoft Store product IDs. `--existing RemoveAll` removes any installed version; `--reinstall` reinstalls where the app is already present. `--publish` uses this computer's connection, so the certificate connection is the one to use for scheduled runs. `--tenant` picks the tenant for this run by its name, domain or tenant ID (`--tenant Contoso`). It applies to that run only and is never saved, so a run that is stopped halfway, or two runs for two tenants at once, never leave the app in the wrong tenant. An unknown name stops the run and lists the tenants. `--if-exists Supersede` publishes each new version as a new app superseding the old one. `--group` and `--exclude-group` accept group names or object IDs, repeated or comma-separated. A name that matches no group, or more than one, stops the run before anything is built.
+`--batch` takes winget IDs and Microsoft Store product IDs. `--existing RemoveAll` removes any installed version; `--reinstall` reinstalls where the app is already present. `--expect` (one app only) packages exactly that installer or nothing: when the catalog's version, architecture, scope, installer type or SHA-256 differs, the run stops with exit code 2 and names the part. `--publish` uses this computer's connection, so the certificate connection is the one to use for scheduled runs. `--tenant` picks the tenant for this run by its name, domain or tenant ID (`--tenant Contoso`). It applies to that run only and is never saved, so a run that is stopped halfway, or two runs for two tenants at once, never leave the app in the wrong tenant. An unknown name stops the run and lists the tenants. `--if-exists Supersede` publishes each new version as a new app superseding the old one. `--group` and `--exclude-group` accept group names or object IDs, repeated or comma-separated. A name that matches no group, or more than one, stops the run before anything is built.
 
 ## When something goes wrong
 

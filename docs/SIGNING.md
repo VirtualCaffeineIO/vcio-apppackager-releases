@@ -58,7 +58,7 @@ az role assignment create --assignee "$APP_ID" --role "Artifact Signing Certific
 | Algorithm | ES256 over `SHA-256("VCIO AppPackager application database v1\n" + <lowercase hex SHA-256 of catalog.json.gz> + "\n")` |
 | Signature file | `catalog.json.gz.sig` beside the database (JSON: format, alg, sha256, signature, kid) |
 
-The `build` job of `catalog.yml` parses winget-pkgs without any secret. The `publish` job (environment `release`) asks Key Vault to sign the digest printed by `VCIO.CatalogBuilder --signing-digest`, writes the signature file with `--write-signature`, which fails unless the public key pinned in `src/AppPackager/Core/CatalogSignature.cs` accepts it, and only then uploads. The variable `CATALOG_SIGNING_KEY` overrides the key address. A release of the application waits until `catalog.json.gz.sig` is published.
+The `build` job of `catalog.yml` parses winget-pkgs without any secret. The `publish` job (environment `release`) asks Key Vault to sign the digest printed by `VCIO.CatalogBuilder --signing-digest`, writes the signature file with `--write-signature`, which fails unless the public key pinned in `src/AppPackager.Engine/Core/CatalogSignature.cs` accepts it, and only then uploads. The variable `CATALOG_SIGNING_KEY` overrides the key address. A release of the application waits until `catalog.json.gz.sig` is published.
 
 To change the key: create the new key, add its public key (SubjectPublicKeyInfo, base64) to `CatalogSignature.PinnedKeys` and release, then point `CATALOG_SIGNING_KEY` at the new key, and remove the old public key a release later. A mirror (Settings > Components > Update address) must serve `catalog.json.gz.sig` beside the database.
 
